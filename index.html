@@ -1,0 +1,3673 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Land Measure — ज़मीन नाप</title>
+<style>
+  :root { --green:#14532d; --green2:#166534; --amber:#b45309; --ink:#1a1a1a; --mut:#5b6470;
+          --line:#d7dde3; --bg:#f4f6f3; --card:#fff; --red:#b91c1c; --blue:#1d4ed8; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; font-family:system-ui,'Noto Sans Devanagari','Segoe UI',sans-serif;
+              background:var(--bg); color:var(--ink); font-size:16px; }
+  header { background:var(--green); color:#fff; padding:12px 14px; position:sticky; top:0; z-index:20; display:flex; gap:12px; align-items:flex-start; }
+  header .app-logo { width:52px; height:52px; flex:0 0 52px; border-radius:50%; object-fit:cover; background:#fff; border:2px solid rgba(255,255,255,.85); box-shadow:0 1px 6px rgba(0,0,0,.25); }
+  header .header-text { flex:1 1 auto; min-width:0; }
+  header h1 { margin:0; font-size:19px; line-height:1.25; }
+  header p { margin:2px 0 0; font-size:12.5px; opacity:.85; }
+  header p.byline { font-size:13px; font-weight:600; opacity:1; letter-spacing:.2px; }
+  main { padding:12px 12px 40px; max-width:760px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .card h3 { margin:14px 0 6px; font-size:14px; }
+  .mut { color:var(--mut); font-size:13px; line-height:1.45; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row>* { flex:1 1 auto; }
+  button { font-size:15px; padding:11px 14px; border-radius:10px; border:1px solid var(--green);
+           background:var(--green); color:#fff; cursor:pointer; min-height:44px; }
+  button.sec { background:#fff; color:var(--green); }
+  button.warn { background:#fff; color:var(--red); border-color:var(--red); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.small { padding:7px 10px; min-height:36px; font-size:14px; }
+  input,select,textarea { font-size:16px; padding:10px 11px; border:1px solid var(--line); border-radius:9px;
+                          width:100%; background:#fff; color:var(--ink); }
+  label { font-size:13.5px; color:var(--mut); display:block; margin:10px 0 4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .sheetitem { display:flex; justify-content:space-between; align-items:center; gap:10px;
+               border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-bottom:8px; background:#fff; }
+  .sheetitem b { font-size:15.5px; }
+  .sheetitem .mut { font-size:12.5px; }
+  .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:#dcfce7; color:#14532d; }
+  .pill.warn { background:#fee2e2; color:#991b1b; }
+  #mapwrap { position:relative; background:#fff; border:1px solid var(--line); border-radius:12px;
+             overflow:hidden; touch-action:none; }
+  #map { display:block; width:100%; height:62vh; min-height:380px; }
+  .maptools { display:flex; gap:6px; padding:8px; flex-wrap:wrap; background:#fff; border-top:1px solid var(--line); }
+  .maptools button { flex:0 0 auto; }
+  .stat { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .stat div { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:9px 11px; }
+  .stat b { display:block; font-size:18px; }
+  .stat span { font-size:12.5px; color:var(--mut); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 8px; text-align:left; }
+  th { background:#f0fdf4; }
+  .alert { border-radius:10px; padding:11px 12px; font-size:14px; line-height:1.5; margin:10px 0; }
+  .alert.err { background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d; }
+  .alert.ok { background:#f0fdf4; border:1px solid #bbf7d0; color:#14532d; }
+  .alert.info { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
+  .hidden { display:none !important; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { flex:1; }
+  .tabs button.on { background:var(--green2); }
+  #status { font-size:13px; color:var(--mut); min-height:18px; margin-top:6px; }
+  .kbd { font-family:monospace; background:#eef2ee; padding:1px 5px; border-radius:5px; font-size:13px; }
+  footer { text-align:center; color:var(--mut); font-size:12.5px; padding:18px 10px 30px; line-height:1.6; }
+  /* ---------- print / report ---------- */
+  #print-area { display:none; }
+  /* Space runtime: browser printing is unavailable in the app frame, so the
+     generated report is also shown on screen (below); the browser's own
+     print still produces the clean report via the @media print rules. */
+  #print-area.show { display:block; background:#fff; border-top:3px solid var(--green);
+                     padding:10px 12px 24px; }
+  .rep-tools { display:flex; gap:8px; flex-wrap:wrap; max-width:760px; margin:0 auto 6px; }
+  @media print {
+    body { background:#fff; }
+    header, main, footer { display:none !important; }
+    #print-area { display:block !important; color:#000; }
+    .rep-tools { display:none !important; }
+  }
+  /* Android WebView print: createPrintDocumentAdapter() measures the page
+     with the CURRENT (screen) layout, where #print-area is display:none
+     — so it wrote a blank page (bug 2026-12-01: print preview blank).
+     body.printing reveals the report in the live DOM before the bridge
+     is called, so the adapter measures real content. */
+  body.printing header, body.printing main, body.printing footer { display:none !important; }
+  body.printing #print-area { display:block !important; color:#000; }
+  body.printing .rep-tools { display:none !important; }
+  .rep { font-family:'Noto Sans Devanagari',system-ui,sans-serif; color:#000; padding:8px 10px; }
+  .rep h1 { text-align:center; font-size:26px; margin:4px 0 2px; }
+  .rep .rule { border-top:3px solid #28323a; width:260px; margin:6px auto 14px; }
+  .rep .hdr { display:flex; justify-content:space-between; gap:14px; font-size:14px; line-height:1.7; }
+  .rep .hdr b { font-size:15px; }
+  .rep table { margin-top:14px; font-size:14px; }
+  .rep table th { background:#cde8d8; }
+  .rep .mapbox { margin-top:14px; border:1px solid #000; padding:6px; }
+  .rep .mapbox svg { width:100%; height:auto; display:block; }
+  .rep .totals { margin-top:12px; font-size:15px; line-height:1.8; }
+  .rep .decl { margin-top:16px; font-size:15px; line-height:1.8; text-align:center; }
+  .rep .decl b { font-size:16px; }
+  .rep .sigs { margin-top:22px; display:flex; justify-content:space-between; gap:20px; }
+  .rep .sigbox { border:1px solid #000; padding:8px 10px; min-width:220px; font-size:14px; line-height:2; }
+  .rep .note { margin-top:14px; font-size:12px; color:#444; }
+  table.compact { font-size:13px; }
+  table.compact th, table.compact td { padding:6px; }
+  tr.prow { cursor:pointer; }
+  tr.prow:hover { background:#f0fdf4; }
+  .default-card { border:2px solid var(--green); background:linear-gradient(180deg,#f0fdf4,#fff); }
+  .default-card h2 { font-size:18px; }
+  .default-badge { display:inline-block; background:var(--green); color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; letter-spacing:.3px; }
+  .clickbar { display:flex; gap:8px; align-items:flex-start; background:#14532d; color:#fff; border-radius:12px; padding:12px 13px; margin-bottom:10px; }
+  .clickbar b { font-size:15px; }
+  .clickbar p { margin:2px 0 0; font-size:13px; line-height:1.5; opacity:.92; }
+  .clickbar .big { font-size:26px; line-height:1; flex:0 0 auto; }
+  #mapwrap.click-on #map { cursor:crosshair; }
+  .maptools button.on { background:var(--green); color:#fff; border-color:var(--green); }
+  .tap-toast { position:absolute; left:10px; top:10px; z-index:5; background:rgba(20,83,45,.94); color:#fff; font-size:13px; font-weight:600; padding:8px 11px; border-radius:20px; pointer-events:none; box-shadow:0 4px 14px rgba(0,0,0,.22); }
+</style>
+</head>
+<body>
+<header>
+  <img class="app-logo" src="" alt="Land Measure" width="52" height="52">
+  <div class="header-text">
+  <h1>📐 Land Measure — ज़मीन नाप</h1>
+  <p class="byline">Created by Your Name</p>
+  <p>कैडेस्ट्रल मैप से प्लॉट का रकबा, बँटवारा और अमीन-फॉर्मेट रिपोर्ट — सब कुछ आपके फ़ोन में, कोई फ़ाइल बाहर नहीं जाती।</p>
+  </div>
+</header>
+<main>
+  <!-- ============ SCREEN: SHEETS ============ -->
+  <section id="screen-sheets">
+    <div class="card default-card" id="default-map-card">
+      <span class="default-badge">⭐ DEFAULT MAP</span>
+      <h2 style="margin-top:8px">Srikishun — Sheet 03</h2>
+      <p class="mut" id="default-map-status">यही आपकी default शीट है। एक बार इसका PDF अपलोड कर दें — उसके बाद ऐप खुलते ही <b>अपने-आप यही मैप खुलेगा</b> और आप <b>मैप पर किसी भी प्लॉट पर click / tap</b> करके उसी प्लॉट का रकबा देख सकेंगे, खेसरा नंबर डाले बिना।</p>
+      <div class="row" style="margin-top:10px">
+        <button id="btn-open-default">🗺️ Default Map खोलें — Srikishun 03</button>
+        <button id="btn-default-upload" class="sec">📄 इसी शीट का PDF अपलोड करें</button>
+      </div>
+      <p class="mut" style="margin-top:8px">👆 <b>Map pe click kar ke:</b> मैप खुलने के बाद किसी प्लॉट के अंदर tap करें — ऐप उस प्लॉट को पहचानकर हरा highlight करेगा और रकबा (sq ft / डिसमील / कठ्ठा-धुर) + चारों भुजाएँ तुरंत दिखाएगा।</p>
+    </div>
+    <div class="card">
+      <h2>मेरी शीटें (My Maps)</h2>
+      <p class="mut"><b>नाप का तरीका (नया flow):</b> ① PDF अपलोड करें — ऐप PDF को मौज़ा/शीट के हिसाब से अपने डेटाबेस (IndexedDB) में सहेज लेता है। ② खेसरा नं. डालते ही ऐप <b>PDF की असली (crisp) लाइनों</b> से, तय tight zoom window (±45 pt पूरब-पश्चिम × ±70 pt उत्तर-दक्षिण, प्लॉट फ्रेम का ~⅔) में face निकालता है, वही face मैप पर plot होती है और उसी से रकबा निकलता है। ③ <b>DXF सिर्फ़ मैप का scale देखने/जाँचने के लिए है</b> (16″ = 1 mile) — DXF की धुंधली (blurred) रेंडरिंग से कोई नाप नहीं होती, इसलिए कोई पॉइंट छूटता नहीं। DWG ब्राउज़र में नहीं खुलता। ④ शीट खुलने पर <b>“सभी प्लॉट का रकबा निकालें”</b> बटन दबाएँ — ऐप <b>शीट के सभी प्लॉटों का रकबा (डिसमील)</b> निकालकर सूची में लिख देता है, सूची सहेज जाती है (अगली बार शीट खोलते ही वही सूची दिखती है) और उसी सूची से <b>PDF डाउनलोड</b> भी हो जाती है।</p>
+      <div class="grid2">
+        <div><label>मौज़ा (Mauza)</label><input id="in-mauza" value="Srikishun"></div>
+        <div><label>शीट नं. (Sheet No.)</label><input id="in-sheet" value="03"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-upload-pdf">📄 PDF अपलोड करें (नाप इसी से होगी)</button>
+        <button id="btn-upload-dxf" class="sec">DXF अपलोड — सिर्फ़ scale जाँच</button>
+      </div>
+      <input type="file" id="file-pdf" accept=".pdf,application/pdf" class="hidden">
+      <input type="file" id="file-dxf" accept=".dxf" class="hidden">
+      <div id="status"></div>
+    </div>
+    <div class="card">
+      <h2>सहेजी हुई शीटें</h2>
+      <div id="sheet-list"><p class="mut">अभी कोई शीट नहीं — ऊपर से PDF अपलोड करें।</p></div>
+    </div>
+    <div class="card">
+      <h2>बैकअप (Backup)</h2>
+      <p class="mut">एक टैप में पूरा डेटाबेस (सभी मौज़ा/शीट) डाउनलोड करें, और दूसरे फ़ोन में वापस लाएँ।</p>
+      <div class="row">
+        <button id="btn-export" class="sec">⬇️ Export all (backup)</button>
+        <button id="btn-import" class="sec">⬆️ Import backup</button>
+      </div>
+      <input type="file" id="file-backup" accept=".json,application/json" class="hidden">
+    </div>
+    <div class="card">
+      <h2>कैसे नापता है — नियम</h2>
+      <p class="mut">
+        • नाप <b>सिर्फ़ PDF</b> से होती है: खेसरा डालते ही PDF की vector लाइनों से tight zoom window (±45 × ±70 pt) में face निकलती है — DXF से कोई नाप नहीं; DXF सिर्फ़ <b>scale (16″ = 1 mile, 1 pt = 4.58 ft)</b> जाँचने के लिए है। DXF-only शीट पर नाप धुंधली लाइनों की वजह से भरोसेमंद नहीं — PDF अपलोड करें।<br>
+        • माप रेखा बाउंड्री की <b>बीच-रेखा (centreline)</b> से शुरू होती है।<br>
+        • बाउंड्री दोहरी खिंची हो तो <b>बीच वाली रेखा (midline)</b> इस्तेमाल होती है, एक किनारे वाली नहीं।<br>
+        • बँटवारा रेखा हमेशा <b>एक सीधी लाइन</b> होती है — बाउंड्री के मोड़ों के पीछे नहीं चलती।<br>
+        • Vertical बँटवारा: रेखा बिल्कुल खड़ी (truly vertical)। Horizontal बँटवारा: हर हिस्से की पूरब-पश्चिम भुजा बराबर (slant करके)।<br>
+        • 1 डिसमील = 435.6 वर्ग फीट, 1 कठ्ठा = 1487.8125 वर्ग फीट, 1 कड़ी = 0.66 फीट।<br>
+        • “सभी प्लॉट का रकबा निकालें” बटन दबाने पर ऐप शीट के <b>सभी प्लॉटों का रकबा (डिसमील)</b> निकालकर सूची बना देता है — सूची शीट के साथ सहेज जाती है, ताकि अगली बार खोलते ही दिखे — और उसी सूची की <b>PDF डाउनलोड</b> भी देता है; जिस प्लॉट की face न बने, वह सूची में साफ़ लिखा आता है — गलत रकबा कभी नहीं लिखा जाता।<br>
+        • <b>चौहद्दी auto-fill:</b> प्लॉट mark होते ही ऐप उसकी चारों भुजाओं के ठीक बाहर झाँककर (probe करके) हर तरफ के पड़ोसी प्लॉट का खेसरा map से पढ़ता है और रिपोर्ट की चौहद्दी (उत्तर/दक्षिण/पूरब/पश्चिम) अपने-आप भर देता है; एक भुजा पर दो पड़ोसी हों तो दोनों लिखे आते हैं। जिस तरफ पड़ोसी न मिले, वह blank रहता है। रिपोर्ट की बाकी details (थाना, अंचल, जिला, पिन, थाना नं., खाता) भी PDF map पर छपे text से ही निकलती हैं — न मिलें तो blank, कोई बना-बनाया default नहीं; सिर्फ़ श्रीकिशुन शीट 03 (जिसका title block पुरानी encoding से पढ़ा नहीं जाता) के जाने हुए विवरण fallback के रूप में भरते हैं।<br>
+        • अगर प्लॉट की face ख़ुद नहीं बनती (लाइन में छोटा gap हो या कोने पास-पास छूट गए हों), ऐप <b>ख़ुद face बंद करता है (auto-close)</b> — पहले wide snap से, फिर खुले सिरों को सीधी bridge लाइन से जोड़कर (सबसे छोटा gap पहले, 30 pt तक)। Bridge लाइनें मैप पर <b>नारंगी dashed</b> दिखती हैं और रकबे के साथ इसकी जानकारी भी आती है, ताकि आप हर bridge को असली बाउंड्री से मिलान करके जाँच सकें। सिर्फ़ तब भी न बने (दोहरी-खिंची बाउंड्री) तो manual trace का रास्ता रहता है — ऐप गलत प्लॉट नहीं देता।
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: SHEET ============ -->
+  <section id="screen-sheet" class="hidden">
+    <div class="row" style="margin-bottom:10px">
+      <button id="btn-back" class="sec small">← शीटें</button>
+      <span id="sheet-title" style="font-weight:700"></span>
+      <span id="sheet-meta" class="mut"></span>
+    </div>
+    <div class="card">
+      <div class="grid2">
+        <div><label>खेसरा नं. (Khesra No.)</label><input id="in-khesra" inputmode="numeric" placeholder="जैसे 1479"></div>
+        <div><label>नक्शा घुमाव (Map rotation)</label>
+          <select id="in-rotation"><option value="270" selected>270° — Sheet 3 (उत्तर ऊपर)</option><option value="0">0° — Sheet 2 (उत्तर ऊपर)</option><option value="90">90°</option><option value="180">180°</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-mark">📍 प्लॉट दिखाएँ (Mark)</button>
+        <button id="btn-trace" class="sec">✏️ Manual trace</button>
+      </div>
+      <div id="mark-msg"></div>
+      <div id="plot-result" class="hidden">
+        <div class="stat">
+          <div><b id="r-area-sqft">—</b><span>वर्ग फीट (sq ft)</span></div>
+          <div><b id="r-area-dismil">—</b><span>डिसमील (1 = 435.6 sq ft)</span></div>
+          <div><b id="r-area-katha">—</b><span>कठ्ठा–धुर</span></div>
+          <div><b id="r-src">—</b><span>स्रोत (face / manual trace)</span></div>
+        </div>
+        <h3>चारों भुजाएँ (Edges)</h3>
+        <table><tr><th>भुजा</th><th>फीट</th><th>कड़ी</th></tr>
+          <tbody id="r-edges"></tbody></table>
+        <p class="mut" id="r-note" style="margin-top:8px"></p>
+      </div>
+    </div>
+
+    <div class="card" id="allplots-card">
+      <h2>सभी प्लॉट — रकबा सूची (All Plots)</h2>
+      <p class="mut" id="allplots-summary">“सभी प्लॉट का रकबा निकालें” दबाएँ — इस शीट के सभी प्लॉटों का रकबा (डिसमील) यहाँ लिखा जाएगा और सहेजा रहेगा।</p>
+      <div id="allplots-body"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-allplots-pdf" disabled>⬇️ PDF डाउनलोड (सभी प्लॉट)</button>
+        <button id="btn-allplots-run" class="sec">↻ सभी प्लॉट का रकबा निकालें</button>
+      </div>
+    </div>
+
+    <div class="clickbar" id="clickbar">
+      <div class="big">👆</div>
+      <div><b>Map pe click kar ke plot chunein</b>
+      <p>किसी भी प्लॉट के अंदर <b>tap / click</b> करें — वही प्लॉट हरा highlight होगा और उसका रकबा ऊपर दिखेगा। खेसरा डालना ज़रूरी नहीं। Drag = map ghumana, pinch / + − = zoom.</p></div>
+    </div>
+    <div id="mapwrap" class="click-on">
+      <div class="tap-toast" id="tap-toast">👆 Plot par tap karein</div>
+      <canvas id="map"></canvas>
+      <div class="maptools">
+        <button id="btn-click-select" class="small on">👆 Click = Plot ON</button>
+        <button id="btn-zoom-in" class="sec small">＋</button>
+        <button id="btn-zoom-out" class="sec small">－</button>
+        <button id="btn-fit" class="sec small">Fit</button>
+        <button id="btn-measure" class="sec small">📏 Measure</button>
+        <span class="mut" id="map-hint" style="align-self:center">Plot par tap karein = rakba • khinchkar ghumayein • do ungli se zoom</span>
+      </div>
+    </div>
+
+    <div class="card" id="trace-card" class="hidden" style="display:none">
+      <h2>Manual trace — हाथ से प्लॉट खींचें</h2>
+      <p class="mut">प्लॉट की बाउंड्री पर टैप करते जाएँ — हर टैप पास वाली लाइन के कोने से जुड़ जाएगा (snap)। दोहरी लाइन हो तो दोनों के <b>बीच</b> में टैप करें (midline)। कम से कम 3 पॉइंट चाहिए।</p>
+      <div class="row">
+        <button id="btn-trace-undo" class="sec small">↩ Undo</button>
+        <button id="btn-trace-clear" class="sec small">Clear</button>
+        <button id="btn-trace-done" class="small">✓ पूरा करें — रकबा निकालें</button>
+      </div>
+      <p class="mut" id="trace-live">पॉइंट: 0 • रकबा: —</p>
+    </div>
+
+    <div class="card" id="divide-card" class="hidden">
+      <h2>बँटवारा (Divide)</h2>
+      <div class="grid3">
+        <div><label>हिस्से (Parts)</label>
+          <select id="in-parts"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+        <div><label>दिशा (Direction)</label>
+          <select id="in-dir"><option value="vertical">Vertical — खड़ी रेखा</option><option value="horizontal">Horizontal — आड़ी रेखा</option></select></div>
+        <div><label>पहला हिस्सा (dismil, खाली = बराबर)</label><input id="in-first" inputmode="decimal" placeholder="बराबर"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="btn-divide">✂️ बँटवारा करें</button></div>
+      <div id="divide-result"></div>
+    </div>
+
+    <div class="card" id="report-card" class="hidden">
+      <h2>Land Report (अमीन-फॉर्मेट)</h2>
+      <p class="mut" style="margin-top:0">रिपोर्ट की details का नियम: <b>चौहद्दी अपने-आप map से भरती है</b> — प्लॉट की हर भुजा के ठीक बाहर वाला पड़ोसी खेसरा (North / South / East / West)। बाकी details (थाना, अंचल, जिला, पिन, थाना नं., खाता) <b>PDF map पर छपे text से मिलें तो ही</b> भरती हैं; map पर न मिलें तो <b>blank</b> रहती हैं — कोई अंदाज़ा नहीं भरा जाता। एक अपवाद: जानी हुई <b>श्रीकिशुन शीट 03</b>, जिसके map का title block पुरानी encoding की वजह से पढ़ा नहीं जाता — वहाँ उसके जाने हुए विवरण (थाना YourThana, अंचल YourAnchal, जिला , पिन 000000, थाना नं. 111) भरते हैं, और नीचे की note में साफ़ लिखा आता है कि क्या map से आया और क्या इन जाने हुए विवरण से। हर field आप हाथ से भर/बदल भी सकते हैं, रिपोर्ट उसी से बनेगी।</p>
+      <p class="mut" id="rep-auto-note" style="margin-top:0"></p>
+      <div class="grid2">
+        <div><label>थाना (Thana)</label><input id="rep-thana" placeholder="Map से मिलेगा तो भरेगा, वरना blank"></div>
+        <div><label>अंचल (Anchal)</label><input id="rep-anchal" placeholder="Map से मिलेगा तो भरेगा, वरना blank"></div>
+        <div><label>जिला (District)</label><input id="rep-district" placeholder="Map से मिलेगा तो भरेगा, वरना blank"></div>
+        <div><label>पिन (Pin)</label><input id="rep-pin" placeholder="Map से मिलेगा तो भरेगा, वरना blank"></div>
+        <div><label>थाना नं. (Thana No.)</label><input id="rep-thana-no" placeholder="Map से मिलेगा तो भरेगा, वरना blank"></div>
+        <div><label>खाता (Khata)</label><input id="rep-khata" placeholder="Map पर नहीं होता — blank रहेगा, हाथ से भरें"></div>
+      </div>
+      <label>चौहद्दी (Chauhaddi) — Map से Auto-fill</label>
+      <div class="grid2">
+        <div><label>उत्तर (North)</label><input id="rep-ch-n" placeholder="Map से auto-fill होगा"></div>
+        <div><label>दक्षिण (South)</label><input id="rep-ch-s" placeholder="Map से auto-fill होगा"></div>
+        <div><label>पूरब (East)</label><input id="rep-ch-e" placeholder="Map से auto-fill होगा"></div>
+        <div><label>पश्चिम (West)</label><input id="rep-ch-w" placeholder="Map से auto-fill होगा"></div>
+      </div>
+      <p class="mut" id="chauhaddi-status" style="margin-top:8px">प्लॉट mark होते ही चौहद्दी अपने-आप भर जाएगी — हर तरफ के पड़ोसी प्लॉट का खेसरा map से पढ़कर। जिस तरफ कोई पड़ोसी प्लॉट न मिले, वह तरफ blank रहेगी।</p>
+      <div class="row" style="margin-top:6px">
+        <button id="btn-chauhaddi" class="sec small" style="flex:0 0 auto">↻ चौहद्दी फिर से Auto-fill करें (Map से)</button>
+      </div>
+      <label>हिस्सेदार (Parties — हर हिस्से का नाम, क्रम से)</label>
+      <div id="rep-parties"></div>
+      <div class="grid2">
+        <div><label>सर्वेयर / अमीन का नाम</label><input id="rep-surveyor" value="Your Name"></div>
+        <div><label>मोबाइल</label><input id="rep-mobile" value="9999999999"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-report">📄 रिपोर्ट बनाएँ (Report)</button>
+        <button id="btn-dxf" class="sec">⬇️ DXF डाउनलोड</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  Land Measure • सब कुछ आपके फ़ोन के ब्राउज़र में होता है — कोई फ़ाइल सर्वर पर नहीं जाती।<br>
+  Geometry verified: 1479 = 12,501 sq ft (28.70 dismil) • 1903 = 52,909 sq ft • 1904 = 53,839 sq ft<br>
+  Scale: 16″ = 1 mile (1 pt = 330/72 ft) • 1 dismil = 435.6 sq ft • 1 katha = 1487.8125 sq ft
+</footer>
+<div id="print-area"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+"use strict";
+// geometry.js — Land measurement geometry engine (client-side, no dependencies).
+// Port of the proven Python workflow:
+//   pdf2dxf.py  (vector extraction + DXF transform) and
+//   extract_plot.py (half-edge face extraction) and the 1903/1437/1479
+//   division solvers (vertical = truly vertical dividers by area bisection;
+//   horizontal = dividers at equal arc distance from the north corners along
+//   the west/east chains, so each part's east and west edges are equal).
+//
+// Coordinate convention: the engine works in ANY consistent 2D space
+// (PDF mediabox points with y down, or pdf.js user space with y up).
+// The caller must supply segments and label points in the SAME space.
+// Areas are returned in the caller's units via the ftPerUnit factor
+// (PDF pt: FT_PER_PT = 330/72; DXF mm: FT_PER_MM = 3960/304.8).
+
+const FT_PER_PT = 330.0 / 72.0;          // 16" = 1 mile -> 1 inch = 330 ft
+const FT_PER_MM = 3960.0 / 304.8;        // 1 mm paper = 12.992 ft ground
+const SQFT_PER_DISMIL = 435.6;
+const SQFT_PER_KATHA = 1487.8125;        // 20 dhur, 1 dhur = 74.390625 sq ft
+const SQFT_PER_ACRE = 43560;
+const FT_PER_KADI = 0.66;                // 1 kadi = 0.66 ft
+// Fitted transform, PDF mediabox pt -> DXF mm (Sheet 3, residual 0.0 mm).
+// NOTE: this maps PyMuPDF coords (y DOWN from top-left). For pdf.js user
+// space (y UP from bottom-left) use pdfY = pageHeight - y first.
+const DXF_S = 0.352778;
+const DXF_TX = -1188.86158;
+const DXF_TY = 0.000151;
+function pdfToDxf(x, y) { return [DXF_S * y + DXF_TX, DXF_S * x + DXF_TY]; }
+function dxfToPdf(x, y) {
+  // inverse of pdfToDxf (returns PyMuPDF coords, y down)
+  return [(y - DXF_TY) / DXF_S, (x - DXF_TX) / DXF_S];
+}
+
+// ---------- formatting ----------
+function fmtFt(ft) {
+  const neg = ft < 0; ft = Math.abs(ft);
+  let f = Math.floor(ft); let inch = Math.round((ft - f) * 12);
+  if (inch === 12) { f += 1; inch = 0; }
+  return (neg ? '-' : '') + f + "'" + inch + '"';
+}
+function fmtFtKadi(ft) {
+  return fmtFt(ft) + ' (' + (ft / FT_PER_KADI).toFixed(1) + ' कड़ी)';
+}
+function fmtArea(sqft) {
+  const dismil = sqft / SQFT_PER_DISMIL;
+  const katha = sqft / SQFT_PER_KATHA;
+  const k = Math.floor(katha);
+  const dhur = (katha - k) * 20;
+  const d = Math.floor(dhur);
+  const kanwa = (dhur - d) * 20;
+  return { sqft, dismil, katha, kathaStr: k + ' कठ्ठा ' + d + ' धुर ' + kanwa.toFixed(1) + ' कनवा' };
+}
+
+// ---------- basic geometry ----------
+function dist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
+function polyAreaSigned(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return s / 2;
+}
+function polyArea(pts) { return Math.abs(polyAreaSigned(pts)); }
+function chainLen(chain) {
+  let L = 0;
+  for (let i = 0; i + 1 < chain.length; i++) L += dist(chain[i], chain[i + 1]);
+  return L;
+}
+function pointAtArc(chain, s) {
+  let d = 0;
+  for (let i = 0; i + 1 < chain.length; i++) {
+    const L = dist(chain[i], chain[i + 1]);
+    if (d + L >= s) {
+      const t = L ? (s - d) / L : 0;
+      return [chain[i][0] + t * (chain[i + 1][0] - chain[i][0]),
+              chain[i][1] + t * (chain[i + 1][1] - chain[i][1])];
+    }
+    d += L;
+  }
+  return chain[chain.length - 1].slice();
+}
+function arcAtPoint(chain, pt) {
+  // arc distance along chain to the point on the chain nearest pt
+  let total = 0, best = null;
+  for (let i = 0; i + 1 < chain.length; i++) {
+    const a = chain[i], b = chain[i + 1];
+    const abx = b[0] - a[0], aby = b[1] - a[1];
+    const L2 = abx * abx + aby * aby;
+    let t = L2 ? ((pt[0] - a[0]) * abx + (pt[1] - a[1]) * aby) / L2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const px = a[0] + t * abx, py = a[1] + t * aby;
+    const dd = Math.hypot(pt[0] - px, pt[1] - py);
+    if (!best || dd < best.dd) best = { dd, s: total + t * Math.sqrt(L2) };
+    total += Math.sqrt(L2);
+  }
+  return best ? best.s : 0;
+}
+function centroid(pts) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    const cr = x1 * y2 - x2 * y1;
+    a += cr; cx += (x1 + x2) * cr; cy += (y1 + y2) * cr;
+  }
+  a *= 0.5;
+  if (!a) return [pts[0][0], pts[0][1]];
+  return [cx / (6 * a), cy / (6 * a)];
+}
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  const n = poly.length;
+  let j = n - 1;
+  for (let i = 0; i < n; i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+    j = i;
+  }
+  return inside;
+}
+// Sutherland-Hodgman clip: keep the side of directed line a->b where
+// cross(b-a, p-a) has the sign keepSign (+1 = left, -1 = right).
+function clipHalfPlane(poly, a, b, keepSign) {
+  const out = [];
+  const n = poly.length;
+  const cross = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  for (let i = 0; i < n; i++) {
+    const cur = poly[i], nxt = poly[(i + 1) % n];
+    const cs = keepSign * cross(cur), ns = keepSign * cross(nxt);
+    if (cs >= 0 && ns >= 0) out.push(nxt);
+    else if (cs >= 0 && ns < 0) {
+      const t = cs / (cs - ns);
+      out.push([cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])]);
+    } else if (cs < 0 && ns >= 0) {
+      const t = cs / (cs - ns);
+      out.push([cur[0] + t * (nxt[0] - cur[0]), cur[1] + t * (nxt[1] - cur[1])]);
+      out.push(nxt);
+    }
+  }
+  return out;
+}
+function clipXLe(poly, X) {
+  // keep x <= X (polygon in DXF coords where x = east)
+  const out = [];
+  const n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const cur = poly[i], nxt = poly[(i + 1) % n];
+    const ci = cur[0] <= X, ni = nxt[0] <= X;
+    if (ci && ni) out.push(nxt);
+    else if (ci && !ni) {
+      const t = (X - cur[0]) / (nxt[0] - cur[0]);
+      out.push([X, cur[1] + t * (nxt[1] - cur[1])]);
+    } else if (!ci && ni) {
+      const t = (X - cur[0]) / (nxt[0] - cur[0]);
+      out.push([X, cur[1] + t * (nxt[1] - cur[1])]);
+      out.push(nxt);
+    }
+  }
+  return out;
+}
+function clipXGe(poly, X) {
+  const out = [];
+  const n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const cur = poly[i], nxt = poly[(i + 1) % n];
+    const ci = cur[0] >= X, ni = nxt[0] >= X;
+    if (ci && ni) out.push(nxt);
+    else if (ci && !ni) {
+      const t = (X - cur[0]) / (nxt[0] - cur[0]);
+      out.push([X, cur[1] + t * (nxt[1] - cur[1])]);
+    } else if (!ci && ni) {
+      const t = (X - cur[0]) / (nxt[0] - cur[0]);
+      out.push([X, cur[1] + t * (nxt[1] - cur[1])]);
+      out.push(nxt);
+    }
+  }
+  return out;
+}
+
+// ---------- corners / sides ----------
+// Four corners by extremes. The caller supplies the map's north and east
+// as unit vectors in the polygon's own space (Space polygons live in DXF
+// mm: default north [0,1], east [1,0]).
+// For backwards compatibility the second argument may be a number (the
+// old yNorth: north = [0, yNorth], east = [1, 0]) — so a missed
+// sideLengths(poly, 1) call still behaves exactly as before.
+// Returns {nw, ne, se, sw} as vertex indices in polygon order, plus the
+// four chains between them (arrays of points, in polygon order).
+function findCorners(poly, north = [0, 1], east = [1, 0]) {
+  if (typeof north === 'number') { north = [0, north]; east = [1, 0]; }
+  const N = (p) => p[0] * north[0] + p[1] * north[1];
+  const E = (p) => p[0] * east[0] + p[1] * east[1];
+  const score = {
+    nw: (p) => N(p) - E(p),
+    ne: (p) => N(p) + E(p),
+    se: (p) => -N(p) + E(p),
+    sw: (p) => -N(p) - E(p),
+  };
+  const idx = {};
+  for (const k of ['nw', 'ne', 'se', 'sw']) {
+    let best = 0, bv = -Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const v = score[k](poly[i]);
+      if (v > bv) { bv = v; best = i; }
+    }
+    idx[k] = best;
+  }
+  const uniq = [...new Set([idx.nw, idx.ne, idx.se, idx.sw])];
+  if (uniq.length < 4) return null;
+  // corners in forward polygon order starting at nw
+  const n = poly.length;
+  const fwd = [idx.nw];
+  let cur = idx.nw;
+  for (let step = 1; step <= n && fwd.length < 4; step++) {
+    cur = (cur + 1) % n;
+    if ([idx.ne, idx.se, idx.sw].includes(cur) && !fwd.includes(cur)) fwd.push(cur);
+  }
+  if (fwd.length < 4) return null;
+  // normalise to [nw, ne, se, sw]; dir = +1 if polygon order runs that way
+  let co, dir;
+  if (fwd[1] === idx.ne) { co = [idx.nw, idx.ne, idx.se, idx.sw]; dir = 1; }
+  else if (fwd[1] === idx.sw) { co = [idx.nw, idx.ne, idx.se, idx.sw]; dir = -1; }
+  else return null;
+  const names = ['north', 'east', 'south', 'west'];
+  const chains = {};
+  for (let c = 0; c < 4; c++) {
+    const a = co[c], b = co[(c + 1) % 4];
+    const chain = [poly[a]];
+    let i = a;
+    while (i !== b) { i = (i + dir + n) % n; chain.push(poly[i]); }
+    chains[names[c]] = chain;
+  }
+  // west chain must start at the NW corner and south chain at the SW
+  // corner (arc distances are measured from the north / south-west corners,
+  // matching the 1903/1437 solvers); east chain already starts at NE.
+  chains.west = chains.west.slice().reverse();
+  chains.south = chains.south.slice().reverse();
+  return { idx: { nw: co[0], ne: co[1], se: co[2], sw: co[3] }, chains, dir };
+}
+// Four side lengths (in the polygon's own units) + corners.
+function sideLengths(poly, north = [0, 1], east = [1, 0]) {
+  const c = findCorners(poly, north, east);
+  if (!c) return null;
+  const out = {};
+  for (const k of ['north', 'east', 'south', 'west']) out[k] = chainLen(c.chains[k]);
+  out.corners = { nw: poly[c.idx.nw], ne: poly[c.idx.ne], se: poly[c.idx.se], sw: poly[c.idx.sw] };
+  out.chains = c.chains;
+  return out;
+}
+// North/east unit vectors (in pdf.js space) for a given DISPLAY
+// rotation: which pdf.js direction points to screen-north (up) and
+// screen-east (right) once the page is rotated that far clockwise.
+//   0° (Sheet 2, north up): north +y, east +x
+//   90°: north -x, east +y
+//   180°: north -y, east -x
+//   270° (Sheet 3, north up): north +x, east -y
+// The old code hardcoded the 270° axes for EVERY pdf sheet, so on
+// Sheet 2 (rotation 0) every side label, divider and chauhaddi came
+// out rotated 90° — the "wrong chauhaddi after dividing" bug
+// (2026-12-01).
+function rotationAxes(rot) {
+  const r = ((Math.round(rot / 90) % 4) + 4) % 4;
+  return [
+    { north: [0, 1], east: [1, 0] },
+    { north: [-1, 0], east: [0, 1] },
+    { north: [0, -1], east: [-1, 0] },
+    { north: [1, 0], east: [0, -1] },
+  ][r];
+}
+// The same axes in this Space's DXF-mm space. pdfToDxf maps a pdf.js
+// vector (vx, vy) to DXF (-vy, vx) (the y-flip by page height, then
+// the swap in pdfToDxf), so each pdf.js axis (a, b) becomes the DXF
+// axis (-b, a). Checks: 270° -> {north:[0,1], east:[1,0]} (Sheet 3,
+// unchanged); 0° -> {north:[-1,0], east:[0,1]} (Sheet 2: north is -x
+// in DXF space, east is +y).
+function dxfAxes(rot) {
+  const a = rotationAxes(rot);
+  return { north: [-a.north[1], a.north[0]], east: [-a.east[1], a.east[0]] };
+}
+// Rotate a polygon between its own space and (east, north) coords,
+// where x = east, y = north — the space the division solvers assume.
+// Areas are preserved (orthonormal rotation); map the result back
+// with fromEN.
+function toEN(poly, north, east) {
+  return poly.map(p => [p[0] * east[0] + p[1] * east[1], p[0] * north[0] + p[1] * north[1]]);
+}
+function fromEN(poly, north, east) {
+  return poly.map(q => [q[0] * east[0] + q[1] * north[0], q[0] * east[1] + q[1] * north[1]]);
+}
+
+// ---------- face extraction (port of extract_plot.py) ----------
+// segments: [[[x1,y1],[x2,y2]], ...] in one consistent 2D space.
+// words: [[x0,y0,x1,y1,text], ...] (label bounding boxes in the same space).
+function buildGraph(segments, snapTol = 2.0) {
+  const nodes = new Map(); // "ix,iy" -> [x, y, count]
+  const adj = new Map();   // key -> Set<key>
+  const nid = (p) => {
+    const k = Math.round(p[0] / snapTol) + ',' + Math.round(p[1] / snapTol);
+    if (!nodes.has(k)) nodes.set(k, [p[0], p[1], 1]);
+    else {
+      const n = nodes.get(k);
+      n[0] = (n[0] * n[2] + p[0]) / (n[2] + 1);
+      n[1] = (n[1] * n[2] + p[1]) / (n[2] + 1);
+      n[2] += 1;
+    }
+    return k;
+  };
+  const edges = new Set();
+  for (const [a, b] of segments) {
+    const na = nid(a), nb = nid(b);
+    if (na === nb) continue;
+    const e = na < nb ? na + '|' + nb : nb + '|' + na;
+    if (edges.has(e)) continue;
+    edges.add(e);
+    if (!adj.has(na)) adj.set(na, new Set());
+    if (!adj.has(nb)) adj.set(nb, new Set());
+    adj.get(na).add(nb); adj.get(nb).add(na);
+  }
+  return { nodes, adj, edges };
+}
+function findFaces(graph) {
+  const { nodes, adj, edges } = graph;
+  const angle = (a, b) => {
+    const pa = nodes.get(a), pb = nodes.get(b);
+    return Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
+  };
+  const nbrs = new Map();
+  for (const [k, vs] of adj) nbrs.set(k, [...vs].sort((u, v) => angle(k, u) - angle(k, v)));
+  const nextEdge = (u, v) => {
+    const lst = nbrs.get(v);
+    if (!lst || lst.length < 2) return null;
+    const idx = lst.indexOf(u);
+    if (idx < 0) return null;
+    return lst[(idx - 1 + lst.length) % lst.length];
+  };
+  const visited = new Set();
+  const faces = [];
+  for (const e of edges) {
+    const [a, b] = e.split('|');
+    for (const [u, v] of [[a, b], [b, a]]) {
+      if (visited.has(u + '>' + v)) continue;
+      const face = [u];
+      let cu = u, cv = v, ok = true, guard = 0;
+      while (!visited.has(cu + '>' + cv) && guard < 10000) {
+        visited.add(cu + '>' + cv);
+        face.push(cv);
+        const w = nextEdge(cu, cv);
+        if (w === null) { ok = false; break; }
+        cu = cv; cv = w; guard++;
+        if (cu === u && cv === v) break;
+      }
+      if (ok && face.length >= 4 && face[0] === face[face.length - 1]) {
+        faces.push(face.slice(0, -1));
+      }
+    }
+  }
+  return faces.map(f => f.map(k => [nodes.get(k)[0], nodes.get(k)[1]]));
+}
+// ---------- auto-close: bridge open ends so a face can close ----------
+// User order (2026-11-25): "Agar face close nhi hoti to khudse close kar
+// hi sakte ho" — when a plot's face does not close on its own (small
+// gaps in the CAD lines, near-miss endpoints), the app must close it
+// itself instead of only asking for a manual trace. bridgeOpenEnds
+// finds dangling ends (graph nodes of degree 1) and joins them with
+// short straight bridge segments: first dangling-to-dangling pairs
+// (nearest first), then a dangling end to the nearest point on another
+// segment (that segment is split at the join point, so the junction is
+// real). Returns {segs, bridges}; bridges are the added segments, in
+// the caller's input units, so the UI can draw exactly what was added.
+function bridgeOpenEnds(segs, snapTol, maxBridge) {
+  const graph = buildGraph(segs, snapTol);
+  const coord = k => [graph.nodes.get(k)[0], graph.nodes.get(k)[1]];
+  const dangling = [];
+  for (const [k, vs] of graph.adj) if (vs.size === 1) dangling.push(k);
+  if (!dangling.length) return { segs, bridges: [] };
+  const out = segs.slice();
+  const bridges = [];
+  const used = new Set();
+  const pairs = [];
+  for (let i = 0; i < dangling.length; i++) {
+    for (let j = i + 1; j < dangling.length; j++) {
+      const d = dist(coord(dangling[i]), coord(dangling[j]));
+      if (d > snapTol * 0.5 && d <= maxBridge) pairs.push([d, dangling[i], dangling[j]]);
+    }
+  }
+  pairs.sort((a, b) => a[0] - b[0]);
+  for (const [, ka, kb] of pairs) {
+    if (used.has(ka) || used.has(kb)) continue;
+    used.add(ka); used.add(kb);
+    const pa = coord(ka), pb = coord(kb);
+    bridges.push([pa, pb]);
+    out.push([pa, pb]);
+  }
+  const splitDone = new Set();
+  for (const k of dangling) {
+    if (used.has(k)) continue;
+    const p = coord(k);
+    let best = null;
+    for (let si = 0; si < segs.length; si++) {
+      if (splitDone.has(si)) continue;
+      const [a, b] = segs[si];
+      const abx = b[0] - a[0], aby = b[1] - a[1];
+      const L2 = abx * abx + aby * aby;
+      if (!L2) continue;
+      const t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / L2;
+      if (t <= 0.02 || t >= 0.98) continue;
+      const q = [a[0] + t * abx, a[1] + t * aby];
+      const d = dist(p, q);
+      if (d > snapTol * 0.5 && d <= maxBridge && (!best || d < best.d)) best = { d, q, si };
+    }
+    if (best) {
+      used.add(k);
+      splitDone.add(best.si);
+      const [a, b] = segs[best.si];
+      out[best.si] = [a, best.q];
+      out.push([best.q, b]);
+      bridges.push([p, best.q]);
+      out.push([p, best.q]);
+    }
+  }
+  // Remaining dangling ends: join to the nearest graph node of any
+  // degree (e.g. an end that stops just short of a corner where two
+  // other lines already meet, so the corner itself is not dangling).
+  const allKeys = [...graph.nodes.keys()];
+  for (const k of dangling) {
+    if (used.has(k)) continue;
+    const p = coord(k);
+    const own = graph.adj.get(k);
+    let best = null;
+    for (const ok of allKeys) {
+      if (ok === k || (own && own.has(ok))) continue;
+      const q = coord(ok);
+      const d = dist(p, q);
+      if (d > snapTol * 0.5 && d <= maxBridge && (!best || d < best.d)) best = { d, q };
+    }
+    if (best) {
+      used.add(k);
+      bridges.push([p, best.q]);
+      out.push([p, best.q]);
+    }
+  }
+  return { segs: out, bridges };
+}
+// Repeatedly bridge open ends (smallest gaps first, escalating
+// maxBridge through bridgeDistances, in input units) and re-test with
+// tryFn(segs) after every round; returns tryFn's result plus
+// {bridges, maxGap} for the first success, or null.
+function autoCloseSegs(segs, tryFn, snapTol, bridgeDistances) {
+  let cur = segs;
+  const allBridges = [];
+  for (const maxBridge of bridgeDistances) {
+    for (let round = 0; round < 6; round++) {
+      const r = bridgeOpenEnds(cur, snapTol, maxBridge);
+      if (!r.bridges.length) break;
+      cur = r.segs;
+      allBridges.push(...r.bridges);
+      const f = tryFn(cur);
+      if (f) {
+        return { ...f, bridges: allBridges,
+                 maxGap: Math.max(...allBridges.map(b => dist(b[0], b[1]))) };
+      }
+    }
+  }
+  return null;
+}
+// Find a khesra label: exact text first; else abbreviated 1-2 digit suffix
+// inferred from neighbouring plots (same leading digits as nearby labels).
+// opts.unitScale converts the neighbour-distance thresholds (written in pt)
+// to the input space units (1 for PDF pt, 0.352778 for DXF mm).
+function findLabel(words, khesra, opts = {}) {
+  const U = opts.unitScale ?? 1;
+  const exact = words.filter(w => String(w[4]) === String(khesra));
+  if (exact.length) {
+    const w = exact[0];
+    return { pt: [(w[0] + w[2]) / 2, (w[1] + w[3]) / 2], text: w[4], abbreviated: false };
+  }
+  // abbreviated: numeric word that is a suffix of the khesra number, or a
+  // longer numeric word that CONTAINS the suffix ('69' + '70' merge into
+  // one word '6970' when the two labels sit on one line). For merged words
+  // the sub-label centre is interpolated along the word's long axis.
+  const K = parseInt(String(khesra), 10);
+  const cands = [];
+  const addCand = (pt, text, len) => cands.push({ pt, text, len });
+  for (const w of words) {
+    const t = String(w[4]);
+    if (!/^\d+$/.test(t)) continue;
+    const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+    if (/^\d{1,2}$/.test(t) && String(khesra).endsWith(t) && String(khesra) !== t) {
+      addCand([cx, cy], t, t.length);
+      continue;
+    }
+    if (t.length >= 3) {
+      // suffix of the khesra (1-2 digits) at the start or end of the word.
+      // Prefer the longer (2-digit) suffix; a 1-digit match in the same
+      // word is the same label, not a second candidate.
+      let matched = false;
+      for (const L of [2, 1]) {
+        if (matched) break;
+        const suf = String(khesra).slice(-L);
+        let idx = -1;
+        if (t.startsWith(suf)) idx = 0;
+        else if (t.endsWith(suf)) idx = t.length - L;
+        if (idx < 0) continue;
+        matched = true;
+        const frac = (idx + L / 2) / t.length;
+        let px, py;
+        if (w[2] - w[0] >= w[3] - w[1]) { px = w[0] + frac * (w[2] - w[0]); py = cy; }
+        else { px = cx; py = w[1] + frac * (w[3] - w[1]); }
+        addCand([px, py], suf, L);
+      }
+    }
+  }
+  if (!cands.length) return null;
+  if (cands.length === 1) {
+    const c = cands[0];
+    return { pt: c.pt, text: c.text, abbreviated: true };
+  }
+  // Score each candidate: the true label sits next to plots numbered close
+  // to the khesra (1469's '69' sits between 1466 and 1468). Primary key is
+  // the distance to the nearest label within +-3 of the khesra; then the
+  // count of +-10 neighbours within 60 pt; then the longer suffix.
+  const scored = cands.map(c => {
+    let nearest3 = Infinity, close10 = 0;
+    for (const o of words) {
+      const ot = String(o[4]);
+      if (!/^\d+$/.test(ot)) continue;
+      const ov = parseInt(ot, 10);
+      const ox = (o[0] + o[2]) / 2, oy = (o[1] + o[3]) / 2;
+      const d = Math.hypot(ox - c.pt[0], oy - c.pt[1]);
+      if (Math.abs(ov - K) <= 3 && d < 150 * U) nearest3 = Math.min(nearest3, d);
+      if (Math.abs(ov - K) <= 10 && d < 60 * U) close10++;
+    }
+    return { ...c, nearest3, close10 };
+  });
+  scored.sort((a, b) =>
+    (a.nearest3 === Infinity ? 1 : 0) - (b.nearest3 === Infinity ? 1 : 0) ||
+    a.nearest3 - b.nearest3 || b.close10 - a.close10 || b.len - a.len);
+  const best = scored[0];
+  return {
+    pt: best.pt, text: best.text, abbreviated: true,
+    ambiguous: scored.length > 1 && scored[0].nearest3 === scored[1].nearest3,
+    alternatives: scored.map(s => s.text),
+  };
+}
+// Full plot extraction. opts: {window=90, maxRect=400, snapTol=2.0,
+// coordSpace='pymupdf' (y down, PyMuPDF mediabox) or 'pdfjs' (y up,
+// pdf.js user space) + pageHeight for pdfjs, yNorth is derived.
+// The winning face is converted to DXF mm (pdfToDxf) for area and sides,
+// so N/E/S/W are always true map directions (x = east, y = north).
+// Returns {ok:true, polygon (DXF mm), areaSqft, label, sides, ...} or
+// {ok:false, error, ...} where error is 'LABEL_NOT_FOUND' | 'NO_FACE'.
+// Before NO_FACE is returned, the face is AUTO-CLOSED here (user order):
+// wider snap, then straight bridges over open ends (autoCloseSegs) —
+// a successful auto-close is flagged via {autoClosed, bridges, maxGapUnits}
+// so the UI can show exactly what was added. NO_FACE means even that
+// failed (face walk returned only the outer frame / no face contains
+// the label) -> manual trace, never a silently wrong polygon.
+function extractPlot(allSegments, words, khesra, opts = {}) {
+  const W = opts.window ?? 90;
+  const maxRect = opts.maxRect ?? 400;
+  // snap tolerance: 1.0 pt keeps 1467 exact (1096.3 vs stored 1096.2);
+  // 2.0 pt averaging shifts a vertex and gives 1089.9. Try 1.0 first,
+  // fall back to 2.0 (wider join) before giving up to manual trace.
+  // Units are the INPUT space units (pt for PDF, mm for DXF).
+  const snapTols = opts.snapTols ?? (opts.snapTol ? [opts.snapTol]
+    : (opts.inputSpace === 'dxf' ? [0.35, 0.7] : [1.0, 2.0]));
+  const label = findLabel(words, khesra, { unitScale: opts.inputSpace === 'dxf' ? DXF_S : 1 });
+  if (!label) return { ok: false, error: 'LABEL_NOT_FOUND', khesra };
+  const [lx, ly] = label.pt;
+  // window filter: segments whose drawing rect is near the label and not a
+  // sheet frame / grid line (rect bigger than maxRect in either dimension).
+  // allSegments entries: [[x1,y1],[x2,y2], rectW, rectH]
+  const segs = [];
+  for (const s of allSegments) {
+    const [a, b, rw, rh] = s;
+    if (rw !== undefined && Math.max(rw, rh) > maxRect) continue;
+    const minx = Math.min(a[0], b[0]), maxx = Math.max(a[0], b[0]);
+    const miny = Math.min(a[1], b[1]), maxy = Math.max(a[1], b[1]);
+    if (maxx < lx - W || minx > lx + W || maxy < ly - W || miny > ly + W) continue;
+    segs.push([a, b]);
+  }
+  if (segs.length < 3) return { ok: false, error: 'NO_FACE', khesra, label, reason: 'too few segments in window' };
+  let lastFail = null;
+  for (const snapTol of snapTols) {
+    const r = tryExtract(segs, lx, ly, snapTol);
+    if (r.ok) return finish(r, snapTol);
+    lastFail = r;
+  }
+  // AUTO-CLOSE (user order): the face did not close on its own — close
+  // it here before giving up: first a wider snap (near-miss endpoints
+  // join directly), then straight bridges over the open ends,
+  // smallest gaps first (6 -> 30 pt, scaled to the input space).
+  const U = opts.inputSpace === 'dxf' ? DXF_S : 1;
+  for (const st of [3 * U, 5 * U]) {
+    const r = tryExtract(segs, lx, ly, st);
+    if (r.ok) return finish({ ...r, autoClosed: true, bridges: [], maxGap: st }, st);
+  }
+  const ac = autoCloseSegs(segs,
+    sg => { for (const st of snapTols) { const r = tryExtract(sg, lx, ly, st); if (r.ok) return r; } return null; },
+    snapTols[snapTols.length - 1], [6, 12, 20, 30].map(v => v * U));
+  if (ac) return finish({ ...ac, autoClosed: true }, snapTols[0]);
+  return { ok: false, error: 'NO_FACE', khesra, label, facesFound: lastFail.facesFound,
+           reason: lastFail.reason || 'no face contains the label point even after auto-close bridging (use manual trace)' };
+
+  function tryExtract(segs, lx, ly, snapTol) {
+    const graph = buildGraph(segs, snapTol);
+    const faces = findFaces(graph);
+    const cands = [];
+    for (const f of faces) {
+      const a = polyAreaSigned(f);
+      if (Math.abs(a) > 0 && pointInPoly(lx, ly, f)) cands.push([Math.abs(a), f]);
+    }
+    cands.sort((p, q) => p[0] - q[0]);
+    if (!cands.length) {
+      return { ok: false, facesFound: faces.length,
+               reason: 'no face contains the label point (double-drawn boundary? use manual trace)' };
+    }
+    const [areaUnits, face] = cands[0];
+    // guard: if the smallest containing face is implausibly larger than the
+    // next candidate it is the outer frame (the real plot face was not
+    // closed) -> manual trace.
+    if (cands.length > 1 && areaUnits > 50 * cands[1][0]) {
+      return { ok: false, facesFound: faces.length,
+               reason: 'smallest containing face is the outer frame' };
+    }
+    return { ok: true, face, areaUnits, segmentsUsed: segs.length, facesFound: faces.length };
+  }
+  function finish(r, snapTol) {
+    // Convert the face to DXF mm. pdfToDxf expects PyMuPDF coords (y down);
+    // pdf.js user space is y up, so flip y by the page height first.
+    // For DXF-input sheets the face is already in DXF mm — no conversion.
+    let dxfPoly;
+    if (opts.inputSpace === 'dxf') dxfPoly = r.face;
+    else {
+      const toDxf = (x, y) => {
+        if (opts.coordSpace === 'pdfjs') y = (opts.pageHeight ?? 0) - y;
+        return pdfToDxf(x, y);
+      };
+      dxfPoly = r.face.map(p => toDxf(p[0], p[1]));
+    }
+    const areaSqft = polyArea(dxfPoly) * FT_PER_MM * FT_PER_MM;
+    // opts.axes overrides: the app passes the axes for the sheet's
+    // DISPLAY rotation (Sheet 2 = 0°, Sheet 3 = 270°) — without it,
+    // Sheet 2 sides/chauhaddi come out rotated 90° (bug 2026-12-01).
+    // The axes ride along in the result so divisions, report maps and
+    // chauhaddi use the same convention.
+    const axes = opts.axes || { north: [0, 1], east: [1, 0] };
+    const sides = sideLengths(dxfPoly, axes.north, axes.east);
+    const sidesFt = sides ? {
+      north: sides.north * FT_PER_MM, east: sides.east * FT_PER_MM,
+      south: sides.south * FT_PER_MM, west: sides.west * FT_PER_MM,
+    } : null;
+    return { ok: true, polygon: dxfPoly, polygonPdf: r.face, areaSqft, label, sides, sidesFt, axes,
+             areaUnits: r.areaUnits, segmentsUsed: r.segmentsUsed, facesFound: r.facesFound, snapTol,
+             autoClosed: !!r.autoClosed, bridges: r.bridges || [], maxGapUnits: r.maxGap || 0 };
+  }
+}
+// Convert a pdf.js-space point to DXF mm (for the app's manual trace).
+function jsPointToDxf(x, y, pageHeight) {
+  return pdfToDxf(x, pageHeight - y);
+}
+
+// ---------- division ----------
+// Vertical: truly vertical dividers (constant x), area-exact by bisection.
+// nPartsOrTargets: a count (equal parts) or an array of target areas in
+// DISMIL for each part except the last (which takes the remainder).
+// poly in DXF coords (x = east, y = north). Returns parts west->east.
+function divideVertical(poly, nPartsOrTargets, ftPerUnit = FT_PER_MM, north = [0, 1], east = [1, 0]) {
+  // The solver clips on x = east, so run it in (east, north) coords and
+  // map the parts / dividers back — otherwise a Sheet-2 polygon (north
+  // = -x in DXF space) would be split along the wrong axis.
+  const isEN = north[0] === 0 && north[1] === 1 && east[0] === 1 && east[1] === 0;
+  const work = isEN ? poly : toEN(poly, north, east);
+  const total = polyArea(work);
+  const targets = Array.isArray(nPartsOrTargets)
+    ? nPartsOrTargets.map(d => d * SQFT_PER_DISMIL / (ftPerUnit * ftPerUnit))
+    : Array(nPartsOrTargets - 1).fill(total / nPartsOrTargets);
+  const xs = work.map(p => p[0]);
+  let lo = Math.min(...xs), hi = Math.max(...xs);
+  const parts = [];
+  const dividers = [];
+  let rest = work;
+  for (const want of targets) {
+    let a = lo, b = hi;
+    for (let it = 0; it < 60; it++) {
+      const mid = (a + b) / 2;
+      const area = polyArea(clipXLe(rest, mid));
+      if (area < want) a = mid; else b = mid;
+    }
+    const X = (a + b) / 2;
+    const west = clipXLe(rest, X);
+    const east = clipXGe(rest, X);
+    // divider endpoints: intersections of x=X with the rest polygon
+    const pts = [];
+    for (let i = 0; i < rest.length; i++) {
+      const p = rest[i], q = rest[(i + 1) % rest.length];
+      if ((p[0] - X) * (q[0] - X) < 0) {
+        const t = (X - p[0]) / (q[0] - p[0]);
+        pts.push([X, p[1] + t * (q[1] - p[1])]);
+      }
+    }
+    pts.sort((p, q) => p[1] - q[1]);
+    const div = pts.length >= 2 ? { p1: pts[0], p2: pts[pts.length - 1] } : { p1: [X, 0], p2: [X, 0] };
+    div.lenUnits = dist(div.p1, div.p2);
+    div.lenFt = div.lenUnits * ftPerUnit;
+    div.x = X;
+    dividers.push(div);
+    parts.push(west);
+    rest = east;
+    lo = X;
+  }
+  parts.push(rest);
+  const res = { parts: parts.map(p => finishPart(p, ftPerUnit)), dividers };
+  if (isEN) return res;
+  for (const p of res.parts) p.polygon = fromEN(p.polygon, north, east);
+  for (const d of res.dividers) {
+    d.p1 = fromEN([d.p1], north, east)[0];
+    d.p2 = fromEN([d.p2], north, east)[0];
+  }
+  return res;
+}
+// Horizontal: dividers run west->east at EQUAL ARC DISTANCE s from the
+// north corners along the west and east chains, so each part's east and
+// west edges are equal; s is bisected for the target area. The divider is
+// one single straight line. nPartsOrTargets: a count (equal parts) or an
+// array of target areas in DISMIL for each part except the last (which
+// takes the remainder). Returns parts north->south.
+function divideHorizontal(poly, nPartsOrTargets, ftPerUnit = FT_PER_MM, north = [0, 1], east = [1, 0]) {
+  // As in divideVertical: run in (east, north) coords, map back.
+  const isEN = north[0] === 0 && north[1] === 1 && east[0] === 1 && east[1] === 0;
+  const work = isEN ? poly : toEN(poly, north, east);
+  const total = polyArea(work);
+  const targets = Array.isArray(nPartsOrTargets)
+    ? nPartsOrTargets.map(d => d * SQFT_PER_DISMIL / (ftPerUnit * ftPerUnit))
+    : Array(nPartsOrTargets - 1).fill(total / nPartsOrTargets);
+  const sides = sideLengths(work, [0, 1], [1, 0]);
+  if (!sides) return { error: 'corners not found' };
+  const wChain = sides.chains.west;   // NW -> SW
+  const eChain = sides.chains.east;   // NE -> SE
+  const wTotal = chainLen(wChain), eTotal = chainLen(eChain);
+  const sMax = Math.min(wTotal, eTotal);
+  const parts = [];
+  const dividers = [];
+  let rest = work;
+  let sPrev = 0;
+  // For cuts after the first, the remaining polygon's north edge is the
+  // previous divider; arc distances are still measured from the ORIGINAL
+  // north corners along the original chains.
+  for (const want of targets) {
+    let a = sPrev, b = sMax;
+    const areaNorthOf = (s) => {
+      const wp = pointAtArc(wChain, s), ep = pointAtArc(eChain, s);
+      // keep the side of wp->ep that contains the north (original NW corner)
+      const northPt = sides.corners.nw;
+      const cross = (ep[0] - wp[0]) * (northPt[1] - wp[1]) - (ep[1] - wp[1]) * (northPt[0] - wp[0]);
+      const keep = cross >= 0 ? 1 : -1;
+      const cut = clipHalfPlane(rest, wp, ep, keep);
+      return { area: polyArea(cut), cut, wp, ep };
+    };
+    for (let it = 0; it < 60; it++) {
+      const mid = (a + b) / 2;
+      const r = areaNorthOf(mid);
+      if (r.area < want) a = mid; else b = mid;
+    }
+    const s = (a + b) / 2;
+    const r = areaNorthOf(s);
+    const wp = r.wp, ep = r.ep;
+    const cross = (ep[0] - wp[0]) * (sides.corners.nw[1] - wp[1]) - (ep[1] - wp[1]) * (sides.corners.nw[0] - wp[0]);
+    const keep = cross >= 0 ? 1 : -1;
+    const northPart = r.cut;
+    const southPart = clipHalfPlane(rest, wp, ep, -keep);
+    dividers.push({ p1: wp, p2: ep, lenUnits: dist(wp, ep), lenFt: dist(wp, ep) * ftPerUnit, s });
+    parts.push(northPart);
+    rest = southPart;
+    sPrev = s;
+  }
+  parts.push(rest);
+  const res = { parts: parts.map(p => finishPart(p, ftPerUnit)), dividers };
+  if (isEN) return res;
+  for (const p of res.parts) p.polygon = fromEN(p.polygon, north, east);
+  for (const d of res.dividers) {
+    d.p1 = fromEN([d.p1], north, east)[0];
+    d.p2 = fromEN([d.p2], north, east)[0];
+  }
+  return res;
+}
+function finishPart(poly, ftPerUnit, north = [0, 1], east = [1, 0]) {
+  const areaUnits = polyArea(poly);
+  const areaSqft = areaUnits * ftPerUnit * ftPerUnit;
+  const s = sideLengths(poly, north, east);
+  const sidesFt = s ? {
+    north: s.north * ftPerUnit, east: s.east * ftPerUnit,
+    south: s.south * ftPerUnit, west: s.west * ftPerUnit,
+  } : null;
+  return { polygon: poly, areaSqft, ...fmtArea(areaSqft), sidesFt, sidesUnits: s };
+}
+
+// ---------- DXF ----------
+// Minimal DXF (R2010-style) writer for the converted vectors, so the file
+// opens in AutoCAD / ODA File Converter. coords: [x, y] in DXF mm.
+function vectorsToDxf(polylines, texts) {
+  const L = [];
+  L.push('  0', 'SECTION', '  2', 'HEADER', '  9', '$ACADVER', '  1', 'AC1027',
+         '  9', '$INSUNITS', ' 70', '     4', '  0', 'ENDSEC');
+  L.push('  0', 'SECTION', '  2', 'TABLES', '  0', 'TABLE', '  2', 'LTYPE', ' 70', '     1',
+         '  0', 'LTYPE', '  2', 'Continuous', ' 70', '     0', '  3', '', ' 72', '    65',
+         ' 73', '     0', ' 40', '0.0', '  0', 'ENDTAB', '  0', 'ENDSEC');
+  L.push('  0', 'SECTION', '  2', 'ENTITIES');
+  for (const pl of polylines) {
+    const pts = pl.closed ? pl.pts.slice(0, -1) : pl.pts;
+    if (pts.length < 2) continue;
+    L.push('  0', 'LWPOLYLINE', '  5', '1', '100', 'AcDbEntity', '  8', '0',
+           '100', 'AcDbPolyline', ' 90', String(pts.length), ' 70', pl.closed ? '     1' : '     0');
+    for (const [x, y] of pts) {
+      L.push(' 10', x.toFixed(4), ' 20', y.toFixed(4));
+    }
+  }
+  for (const t of texts) {
+    L.push('  0', 'TEXT', '  5', '2', '100', 'AcDbEntity', '  8', '0',
+           '100', 'AcDbText', ' 10', t.x.toFixed(4), ' 20', t.y.toFixed(4),
+           ' 40', t.height.toFixed(4), '  1', t.text,
+           ' 50', (t.rotation ?? 0).toFixed(4),
+           '100', 'AcDbText');
+  }
+  L.push('  0', 'ENDSEC', '  0', 'EOF');
+  return L.join('\n') + '\n';
+}
+// Minimal DXF reader (LWPOLYLINE + TEXT) for files the user uploads.
+function parseDxf(text) {
+  const lines = text.split(/\r?\n/);
+  const polylines = [], texts = [];
+  let i = 0;
+  const code = () => lines[i] ? lines[i].trim() : '';
+  const val = () => lines[i + 1] !== undefined ? lines[i + 1] : '';
+  while (i < lines.length - 1) {
+    if (code() === '0' && (val().trim() === 'LWPOLYLINE' || val().trim() === 'POLYLINE')) {
+      const isLw = val().trim() === 'LWPOLYLINE';
+      i += 2;
+      const pts = []; let closed = false; let count = 0;
+      while (i < lines.length - 1) {
+        const c = code(), v = val().trim();
+        if (c === '0') break;
+        if (c === '90') count = parseInt(v, 10);
+        if (c === '70') closed = (parseInt(v, 10) & 1) === 1;
+        if (c === '10') {
+          const x = parseFloat(v);
+          // next pair should be 20
+          let y = 0;
+          if (lines[i + 2] !== undefined && lines[i + 2].trim() === '20') y = parseFloat(lines[i + 3]);
+          pts.push([x, y]);
+        }
+        i += 2;
+      }
+      if (pts.length >= 2) polylines.push({ pts, closed });
+      continue;
+    }
+    if (code() === '0' && val().trim() === 'TEXT') {
+      i += 2;
+      const t = { x: 0, y: 0, height: 1, text: '', rotation: 0 };
+      while (i < lines.length - 1) {
+        const c = code(), v = val().trim();
+        if (c === '0') break;
+        if (c === '10') t.x = parseFloat(v);
+        if (c === '20') t.y = parseFloat(v);
+        if (c === '40') t.height = parseFloat(v);
+        if (c === '50') t.rotation = parseFloat(v);
+        if (c === '1') t.text = val();
+        i += 2;
+      }
+      if (t.text) texts.push(t);
+      continue;
+    }
+    i += 2;
+  }
+  return { polylines, texts };
+}
+
+/* ---------- batwara report round-trip ----------
+   A division report embeds its parts as a hidden machine-readable block
+   in the print view (white-on-white text — invisible on paper, still in
+   the PDF's text layer): base64 JSON, one 60-char line per text item,
+   each prefixed LM1:. Base64 has no spaces, so each line survives pdf.js
+   text extraction as a single word. On upload, decodeReportWords()
+   reassembles the block from the extracted words. The parts become a
+   'report' sheet: every part is a plot that can be tapped, measured and
+   divided again (nested batwara). Pure functions — no DOM. */
+const _B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function bytesToB64(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i], b1 = i + 1 < bytes.length ? bytes[i + 1] : 0, b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += _B64[b0 >> 2] + _B64[((b0 & 3) << 4) | (b1 >> 4)] +
+      (i + 1 < bytes.length ? _B64[((b1 & 15) << 2) | (b2 >> 6)] : '=') +
+      (i + 2 < bytes.length ? _B64[b2 & 63] : '=');
+  }
+  return out;
+}
+function b64ToBytes(str) {
+  const clean = String(str).replace(/[^A-Za-z0-9+/=]/g, '');
+  if (!clean.length || clean.length % 4 !== 0) return null;
+  const bytes = [];
+  for (let i = 0; i < clean.length; i += 4) {
+    const v = [_B64.indexOf(clean[i]), _B64.indexOf(clean[i + 1]),
+      clean[i + 2] === '=' ? 0 : _B64.indexOf(clean[i + 2]),
+      clean[i + 3] === '=' ? 0 : _B64.indexOf(clean[i + 3])];
+    if (v[0] < 0 || v[1] < 0 || v[2] < 0 || v[3] < 0) return null;
+    bytes.push((v[0] << 2) | (v[1] >> 4));
+    if (clean[i + 2] !== '=') bytes.push(((v[1] & 15) << 4) | (v[2] >> 2));
+    if (clean[i + 3] !== '=') bytes.push(((v[2] & 3) << 6) | v[3]);
+  }
+  return new Uint8Array(bytes);
+}
+// data: {v:1, khesra, khata, mauza, sheet, thana, anchal, district, pin,
+// thanaNo, ftPerUnit, axes:{north:[x,y],east:[x,y]},
+// parts:[{name, polygon:[[x,y]...], areaSqft, sidesFt}]}
+function encodeReportPayload(data) {
+  const r2 = n => Math.round(n * 100) / 100;
+  const clean = { ...data, v: 1 };
+  clean.parts = (data.parts || []).map(p => ({
+    name: String(p.name || ''),
+    polygon: (p.polygon || []).map(q => [r2(q[0]), r2(q[1])]),
+    areaSqft: r2(p.areaSqft || 0),
+    sidesFt: p.sidesFt || null,
+  }));
+  const json = JSON.stringify(clean);
+  const b64 = bytesToB64(new TextEncoder().encode(json));
+  const lines = ['LANDMEASURE-REPORT v1'];
+  for (let i = 0; i < b64.length; i += 60) lines.push('LM1:' + b64.slice(i, i + 60));
+  return lines.join('\n');
+}
+// words: pdf.js word arrays [x1,y1,x2,y2,str,h]. Returns the payload
+// object, or null when this PDF is not a batwara report / data is bad.
+function decodeReportWords(words) {
+  try {
+    const chunks = [];
+    let sawHeader = false;
+    for (const w of words || []) {
+      const t = String(w[4] || '').trim();
+      if (t === 'LANDMEASURE-REPORT v1') { sawHeader = true; continue; }
+      if (t.startsWith('LM1:')) chunks.push(t.slice(4));
+    }
+    if (!sawHeader || !chunks.length) return null;
+    const bytes = b64ToBytes(chunks.join(''));
+    if (!bytes) return null;
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (!data || data.v !== 1 || !Array.isArray(data.parts) || !data.parts.length) return null;
+    if (typeof data.ftPerUnit !== 'number' || !(data.ftPerUnit > 0)) return null;
+    for (const p of data.parts) {
+      if (!p || !Array.isArray(p.polygon) || p.polygon.length < 3) return null;
+      for (const q of p.polygon) {
+        if (!Array.isArray(q) || q.length < 2 || !isFinite(q[0]) || !isFinite(q[1])) return null;
+      }
+      if (typeof p.areaSqft !== 'number' || !(p.areaSqft > 0)) return null;
+    }
+    return data;
+  } catch (e) { return null; }
+}
+// Build the sheet geometry for a decoded report: deduped boundary
+// segments (a shared edge between two parts is stored ONCE, like the
+// cadastral sheet) + one word per part (its number, at the centroid).
+// Returns {segFlat: Float64Array, words, pageW, pageH, bbox}.
+function buildReportSheet(data) {
+  const flat = [];
+  const seen = new Set();
+  const key = (x1, y1, x2, y2) => {
+    const a = x1.toFixed(2) + ',' + y1.toFixed(2), b = x2.toFixed(2) + ',' + y2.toFixed(2);
+    return a < b ? a + '|' + b : b + '|' + a;
+  };
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of data.parts) {
+    let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+    for (const q of p.polygon) {
+      minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
+      minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
+      pMinX = Math.min(pMinX, q[0]); pMaxX = Math.max(pMaxX, q[0]);
+      pMinY = Math.min(pMinY, q[1]); pMaxY = Math.max(pMaxY, q[1]);
+    }
+    const rw = pMaxX - pMinX, rh = pMaxY - pMinY;
+    const poly = p.polygon;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const k = key(a[0], a[1], b[0], b[1]);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      flat.push(a[0], a[1], b[0], b[1], rw, rh);
+    }
+  }
+  const words = data.parts.map((p, i) => {
+    const c = centroid(p.polygon);
+    return [c[0] - 4, c[1] - 2, c[0] + 4, c[1] + 2, String(i + 1), 4];
+  });
+  return {
+    segFlat: new Float64Array(flat), words,
+    pageW: maxX - minX, pageH: maxY - minY,
+    bbox: [minX, minY, maxX, maxY],
+  };
+}
+
+/* ================= Land Measure app =================
+   All processing is client-side. Files never leave the phone.
+   Geometry engine above (geometry.js) is the Node-verified port of
+   extract_plot.py / pdf2dxf.py / the 1903-1437-1479 division solvers.
+   Verified: 1479 = 12,501 sq ft, 1903 = 52,909, 1904 = 53,839. */
+const $ = id => document.getElementById(id);
+const PARTY_COLORS = ['#ef4444', '#22c55e', '#3b82f6', '#f59e0b'];
+const DECL_TEXT = 'हम सभी हिस्सेदार घोषणा करते हैं कि उपरोक्त बँटवारा हमारी सहमति से किया गया है और हम इससे पूर्णतः सहमत हैं। हमें अपना-अपना हिस्सा मिल गया है, हम अपने-अपने हिस्से से संतुष्ट हैं तथा भविष्य में इस बँटवारे पर हमें कोई आपत्ति नहीं होगी।';
+const $status = $('status');
+function setStatus(t, cls) { $status.textContent = t || ''; $status.className = cls || ''; }
+function showMsg(el, html, kind) { el.innerHTML = html ? `<div class="alert ${kind || 'info'}">${html}</div>` : ''; }
+
+/* ---------- pdf.js loader (cdnjs, jsdelivr fallback) ---------- */
+let pdfjsReady = null;
+function ensurePdfJs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((resolve) => {
+    const ok = () => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(true);
+      } else resolve(false);
+    };
+    if (window.pdfjsLib) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    s.onload = () => {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      resolve(true);
+    };
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+    setTimeout(() => resolve(!!window.pdfjsLib), 8000);
+  });
+  return pdfjsReady;
+}
+
+/* ---------- IndexedDB ---------- */
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('landmeasure-v1', 1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore('sheets', { keyPath: 'id' });
+    r.onsuccess = e => res(e.target.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(rec) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('sheets', 'readwrite');
+    tx.objectStore('sheets').put(rec);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbAll() {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const q = db.transaction('sheets', 'readonly').objectStore('sheets').getAll();
+    q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+  });
+}
+async function idbDel(id) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('sheets', 'readwrite');
+    tx.objectStore('sheets').delete(id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ---------- state ---------- */
+const state = {
+  sheet: null, pdfDoc: null, pdfPage: null,
+  baseCanvas: null, baseViewport: null, dxfView: null,
+  // Crisp-zoom region: when zoomed past the 2x base raster, only the
+  // visible map region is re-rendered from the vector PDF at the current
+  // zoom (pdf.js viewport offsetX/offsetY) and drawn over the base, so
+  // boundary lines stay thin instead of stretching fat. Screen-sized
+  // canvas only — never a bigger full-page render (A0 at 3x ≈ 289 MB).
+  regionCanvas: null, regionRect: null, regionTimer: 0, regionSeq: 0,
+  rotation: 270, zoom: 1, panX: 0, panY: 0,
+  plot: null, division: null,
+  allPlots: null,
+  traceMode: false, tracePts: [],
+  measureMode: false, measurePts: [],
+  clickSelect: true,
+  endpoints: null, reportView: null,
+  // Feet per native unit for the measure tool: PDF sheets measure in
+  // PDF points (1 pt = 330/72 ft), DXF sheets in mm, report sheets in
+  // the payload's own unit — set in openSheet per sheet kind.
+  ftPerUnit: FT_PER_PT,
+};
+let defaultAutoOpened = false;
+const DEFAULT_MAUZA = 'Srikishun';
+const DEFAULT_SHEET = '03';
+const canvas = $('map');
+const ctx = canvas.getContext('2d');
+let dpr = 1;
+
+/* ---------- PDF parsing: port of pdf2dxf.py ----------
+   Walks the pdf.js operator list with CTM tracking. Keeps stroked paths
+   (width >= 0.5 pt, or hairlines with a segment > 100 pt); fill-only
+   paths (hatch shading) are skipped. Beziers flattened to 16 segments.
+   Everything is in PDF user space (y up), consistent for labels + lines. */
+function bezierPts(p0, p1, p2, p3, n = 16) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, mt = 1 - t;
+    out.push([mt ** 3 * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t ** 3 * p3[0],
+              mt ** 3 * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t ** 3 * p3[1]]);
+  }
+  return out;
+}
+async function parsePdf(arrayBuffer, onProgress) {
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+  const page = await pdf.getPage(1);
+  const vp0 = page.getViewport({ scale: 1, rotation: 0 });
+  const pageW = vp0.width, pageH = vp0.height;
+  onProgress && onProgress('टेक्स्ट पढ़ा जा रहा है…');
+  const tc = await page.getTextContent();
+  const words = [];
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue;
+    const [a, b, , , e, f] = it.transform;
+    const len = Math.hypot(a, b) || 1;
+    const ux = a / len, uy = b / len;
+    words.push([e, f, e + (it.width || 0) * ux, f + (it.width || 0) * uy, it.str, it.height || 0]);
+  }
+  onProgress && onProgress('वेक्टर लाइनें पढ़ी जा रही हैं…');
+  const opList = await page.getOperatorList();
+  const OPS = pdfjsLib.OPS;
+  const polylines = []; // {pts, closed, rw, rh}
+  let ctm = [1, 0, 0, 1, 0, 0];
+  const stack = [];
+  let subpaths = [], cur = null;
+  const apply = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
+  const mult = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  // Keep EVERY stroked path, whatever its line width. This is deliberate
+  // and matches the proven extract_plot.py (which uses ALL drawings):
+  // on this sheet the plot boundaries themselves are drawn hairline
+  // (line width 0) — e.g. the 1479 boundary is three hairline
+  // constructPaths stroked at width 0, while PyMuPDF happens to report
+  // the same edges at 0.72pt (its width attribution differs). A
+  // "width >= 0.5pt" filter drops the 1479 boundary entirely and the
+  // plot measures as NO_FACE. Hatch shading is fill-only, so it is
+  // already excluded by the painting-op rule below, not by width.
+  const commit = (stroked) => {
+    if (stroked && subpaths.length) {
+      for (const sp of subpaths) {
+        if (sp.pts.length < 2) continue;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of sp.pts) {
+          minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+          minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+        }
+        polylines.push({ pts: sp.pts, closed: sp.closed, rw: maxX - minX, rh: maxY - minY });
+      }
+    }
+    subpaths = []; cur = null;
+  };
+  const closeCur = () => {
+    if (cur && cur.pts.length > 1) { cur.pts.push(cur.pts[0]); cur.closed = true; }
+    cur = null;
+  };
+  const fn = opList.fnArray, args = opList.argsArray;
+  for (let i = 0; i < fn.length; i++) {
+    const op = fn[i], a = args[i];
+    switch (op) {
+      case OPS.save: stack.push(ctm.slice()); break;
+      case OPS.restore: ctm = stack.pop() || [1, 0, 0, 1, 0, 0]; break;
+      case OPS.transform: ctm = mult(ctm, a); break;
+      // pdf.js groups path construction into ONE constructPath op whose
+      // args are [sub-op codes, flat args]; the sub-ops are the usual
+      // moveTo/lineTo/curveTo/rectangle/closePath with fixed arg counts.
+      case OPS.constructPath: {
+        const subOps = a[0], subArgs = a[1];
+        let p = 0;
+        for (const sop of subOps) {
+          if (sop === OPS.moveTo) {
+            cur = { pts: [apply(subArgs[p], subArgs[p + 1])], closed: false };
+            subpaths.push(cur); p += 2;
+          } else if (sop === OPS.lineTo) {
+            const pt = apply(subArgs[p], subArgs[p + 1]);
+            if (!cur) { cur = { pts: [pt], closed: false }; subpaths.push(cur); }
+            else cur.pts.push(pt);
+            p += 2;
+          } else if (sop === OPS.curveTo) {
+            if (cur) {
+              const p0 = cur.pts[cur.pts.length - 1];
+              const p1 = apply(subArgs[p], subArgs[p + 1]);
+              const p2 = apply(subArgs[p + 2], subArgs[p + 3]);
+              const p3 = apply(subArgs[p + 4], subArgs[p + 5]);
+              cur.pts.push(...bezierPts(p0, p1, p2, p3));
+            }
+            p += 6;
+          } else if (sop === OPS.rectangle) {
+            const [x, y, w, h] = subArgs.slice(p, p + 4);
+            const p1 = apply(x, y), p2 = apply(x + w, y), p3 = apply(x + w, y + h), p4 = apply(x, y + h);
+            subpaths.push({ pts: [p1, p2, p3, p4, p1], closed: true });
+            cur = null; p += 4;
+          } else if (sop === OPS.closePath) { closeCur(); }
+        }
+        break;
+      }
+      case OPS.moveTo: cur = { pts: [apply(a[0], a[1])], closed: false }; subpaths.push(cur); break;
+      case OPS.lineTo: if (!cur) { cur = { pts: [apply(a[0], a[1])], closed: false }; subpaths.push(cur); } else cur.pts.push(apply(a[0], a[1])); break;
+      case OPS.curveTo: {
+        if (!cur) break;
+        const p0 = cur.pts[cur.pts.length - 1];
+        const p1 = apply(a[0], a[1]), p2 = apply(a[2], a[3]), p3 = apply(a[4], a[5]);
+        cur.pts.push(...bezierPts(p0, p1, p2, p3));
+        break;
+      }
+      case OPS.rectangle: {
+        const [x, y, w, h] = a;
+        const p1 = apply(x, y), p2 = apply(x + w, y), p3 = apply(x + w, y + h), p4 = apply(x, y + h);
+        subpaths.push({ pts: [p1, p2, p3, p4, p1], closed: true });
+        cur = null; break;
+      }
+      case OPS.closePath: closeCur(); break;
+      // painting ops: stroke / fillStroke / close*Stroke paint the path
+      // (stroked -> keep, width rule applies); fill / eoFill / endPath
+      // do not stroke (hatch shading) -> discard.
+      case OPS.stroke: case OPS.fillStroke: case OPS.eoFillStroke: commit(true); break;
+      case OPS.closeStroke: case OPS.closeFillStroke: case OPS.closeEOFillStroke: closeCur(); commit(true); break;
+      case OPS.fill: case OPS.eoFill: case OPS.endPath: commit(false); break;
+      default: break;
+    }
+    if (i % 100000 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  // flat segments [x1,y1,x2,y2,rw,rh]
+  const flat = [];
+  for (const pl of polylines) {
+    for (let i = 0; i + 1 < pl.pts.length; i++) {
+      const p = pl.pts[i], q = pl.pts[i + 1];
+      flat.push(p[0], p[1], q[0], q[1], pl.rw, pl.rh);
+    }
+  }
+  return { kind: 'pdf', pdf: arrayBuffer, segFlat: new Float64Array(flat), words, pageW, pageH };
+}
+
+/* ---------- DXF parsing ---------- */
+function parseDxfText(text) {
+  const { polylines, texts } = parseDxf(text);
+  const flat = [];
+  for (const pl of polylines) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pl.pts) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+    const rw = maxX - minX, rh = maxY - minY;
+    for (let i = 0; i + 1 < pl.pts.length; i++) {
+      const p = pl.pts[i], q = pl.pts[i + 1];
+      flat.push(p[0], p[1], q[0], q[1], rw, rh);
+    }
+    if (pl.closed && pl.pts.length > 2) {
+      const p = pl.pts[pl.pts.length - 1], q = pl.pts[0];
+      flat.push(p[0], p[1], q[0], q[1], rw, rh);
+    }
+  }
+  const words = texts.map(t => {
+    const rad = (t.rotation || 0) * Math.PI / 180;
+    const L = Math.max(t.text.length * 0.6 * (t.height || 1), 1);
+    return [t.x, t.y, t.x + L * Math.cos(rad), t.y + L * Math.sin(rad), t.text, t.height || 1];
+  });
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const pl of polylines) for (const p of pl.pts) {
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+  }
+  return { kind: 'dxf', dxfText: text, segFlat: new Float64Array(flat), words,
+           pageW: maxX - minX, pageH: maxY - minY, dxfBbox: [minX, minY, maxX, maxY] };
+}
+
+/* ---------- chain flat segments back into polylines (DXF export) ---------- */
+function chainSegments(flat) {
+  const n = flat.length / 6;
+  const key = (x, y) => x.toFixed(2) + ',' + y.toFixed(2);
+  const startMap = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = key(flat[i * 6], flat[i * 6 + 1]);
+    if (!startMap.has(k)) startMap.set(k, []);
+    startMap.get(k).push(i);
+  }
+  const used = new Uint8Array(n);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const pts = [[flat[i * 6], flat[i * 6 + 1]], [flat[i * 6 + 2], flat[i * 6 + 3]]];
+    let closed = false;
+    // extend forward
+    for (let guard = 0; guard < 100000; guard++) {
+      const end = pts[pts.length - 1];
+      const cands = startMap.get(key(end[0], end[1])) || [];
+      let nxt = -1;
+      for (const ci of cands) if (!used[ci]) { nxt = ci; break; }
+      if (nxt < 0) break;
+      used[nxt] = 1;
+      const np = [flat[nxt * 6 + 2], flat[nxt * 6 + 3]];
+      if (Math.abs(np[0] - pts[0][0]) < 0.01 && Math.abs(np[1] - pts[0][1]) < 0.01) { closed = true; break; }
+      pts.push(np);
+    }
+    if (pts.length >= 2) out.push({ pts, closed });
+  }
+  return out;
+}
+function wordsToDxfTexts(words, pageH) {
+  return words.map(w => {
+    const dx = w[2] - w[0], dy = w[3] - w[1];
+    const len = Math.hypot(dx, dy) || 1;
+    // pdf.js direction (dx,dy) -> DXF rotation: atan2(dx, -dy) (axis swap + y flip)
+    const rot = Math.atan2(dx, -dy) * 180 / Math.PI;
+    const [tx, ty] = pdfToDxf(w[0], pageH - w[1]);
+    return { x: tx, y: ty, height: Math.max((w[5] || 2) * DXF_S, 0.5), text: w[4], rotation: rot };
+  });
+}
+
+/* ================= sheets ================= */
+async function refreshSheetList() {
+  const list = await idbAll();
+  // --- Default map card (Srikishun 03) ---
+  const defRec = list.find(s => s.id === DEFAULT_MAUZA + '/' + DEFAULT_SHEET);
+  const defStatus = $('default-map-status');
+  const defBtn = $('btn-open-default');
+  if (defStatus && defBtn) {
+    if (defRec) {
+      defStatus.innerHTML = '✓ <b>Srikishun — Sheet 03</b> is phone me saved hai (' + (defRec.kind === 'pdf' ? 'PDF' : 'DXF') + '). App khulte hi yahi default map khulta hai. Map par <b>kisi bhi plot par click / tap</b> karein — usi plot ka rakba turant dikhega, khesra dalna zaroori nahi.';
+      defBtn.disabled = false;
+      defBtn.textContent = '🗺️ Default Map खोलें — Srikishun 03';
+    } else {
+      defStatus.innerHTML = 'Abhi is phone me <b>Srikishun — Sheet 03</b> ka PDF saved nahi hai. Ek baar neeche se is sheet ka PDF upload kar dein — uske baad app khulte hi <b>apne-aap yahi default map</b> khulega aur map par click karke plot chun sakenge.';
+      defBtn.disabled = true;
+      defBtn.textContent = '🗺️ Default Map — pehle PDF upload karein';
+    }
+  }
+  // Auto-open the default map once on app start (user: "Default map Srikishun 03")
+  if (!defaultAutoOpened && defRec && !state.sheet) {
+    defaultAutoOpened = true;
+    // small delay so the list renders first, then open default
+    setTimeout(() => { if (!state.sheet) openSheet(defRec); }, 350);
+  }
+  const el = $('sheet-list');
+  if (!list.length) { el.innerHTML = '<p class="mut">अभी कोई शीट नहीं — ऊपर से PDF अपलोड करें।</p>'; return; }
+  el.innerHTML = '';
+  for (const s of list.sort((a, b) => ((b.lastOpenedAt || b.createdAt || 0) - (a.lastOpenedAt || a.createdAt || 0)))) {
+    const div = document.createElement('div');
+    div.className = 'sheetitem';
+    const nSeg = s.segFlat ? Math.round(s.segFlat.length / 6).toLocaleString('en-IN') : '—';
+    const kindLabel = s.kind === 'report' ? `बँटवारा शीट • ${s.report.parts.length} हिस्से`
+      : s.kind === 'pdf' ? 'PDF (नाप) • DXF सिर्फ़ scale' : 'DXF — सिर्फ़ scale';
+    const opened = s.lastOpenedAt ? ` • खोला: ${new Date(s.lastOpenedAt).toLocaleDateString('en-IN')}` : '';
+    div.innerHTML = `<div><b>${esc(s.mauza)} — Sheet ${esc(s.sheet)}</b>
+      <div class="mut">${kindLabel} • ${nSeg} lines • ${new Date(s.createdAt || 0).toLocaleDateString('en-IN')}${opened}</div></div>
+      <div class="row" style="flex:0 0 auto"><button class="small" data-open="${s.id}">खोलें</button>
+      <button class="small warn" data-del="${s.id}">हटाएँ</button></div>`;
+    el.appendChild(div);
+  }
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+    const rec = list.find(x => x.id === b.dataset.open);
+    await openSheet(rec);
+  });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    // In-page two-tap delete (native dialogs are unavailable in the app frame):
+    // first tap arms the button, second tap within 4s actually deletes.
+    if (!b.dataset.armed) {
+      b.dataset.armed = '1';
+      b.textContent = 'पक्का हटाएँ? (PDF + DXF दोनों)';
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'हटाएँ'; } }, 4000);
+      return;
+    }
+    await idbDel(b.dataset.del);
+    refreshSheetList();
+  });
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+async function handlePdfFile(file) {
+  const ok = await ensurePdfJs();
+  if (!ok) { setStatus('PDF लाइब्रेरी लोड नहीं हुई — इंटरनेट जाँचें और फिर कोशिश करें।', 'err'); return; }
+  const mauza = $('in-mauza').value.trim() || 'Srikishun';
+  const sheet = $('in-sheet').value.trim() || '03';
+  setStatus('PDF पढ़ा जा रहा है… (बड़ी शीट में कुछ सेकंड लग सकते हैं)');
+  try {
+    const buf = await file.arrayBuffer();
+    const parsed = await parsePdf(buf, setStatus);
+    // Batwara report? Its hidden block carries the parts — open them as a
+    // 'report' sheet (each part a plot) instead of a plain map sheet.
+    const repData = decodeReportWords(parsed.words);
+    if (repData) {
+      const rec = reportSheetRec(repData, mauza, sheet);
+      await idbPut(rec);
+      setStatus(`✓ बँटवारा रिपोर्ट खुली: ${repData.khesra} के ${repData.parts.length} हिस्से — किसी भी हिस्से पर टैप करके उसे फिर से बाँट सकते हैं।`, 'ok');
+      await refreshSheetList();
+      await openSheet(rec);
+      return;
+    }
+    const rec = { id: mauza + '/' + sheet, mauza, sheet, createdAt: Date.now(), ...parsed };
+    await idbPut(rec);
+    setStatus(`✓ PDF सहेजा गया: ${mauza} Sheet ${sheet} — ${Math.round(parsed.segFlat.length / 6).toLocaleString('en-IN')} लाइनें, ${parsed.words.length} लेबल। अब खेसरा डालें — face PDF से ही निकलेगी; DXF सिर्फ़ scale के लिए रहेगा।`, 'ok');
+    await refreshSheetList();
+    await openSheet(rec);
+    // NO auto-measure on upload: measuring all ~900 plots kept the
+    // phone busy for minutes and made every tap/pan lag hard (bug
+    // 2026-12-01). The "सभी प्लॉट का रकबा निकालें" button runs the
+    // scan on demand; its results are saved on the sheet and shown
+    // again on the next open.
+  } catch (e) {
+    console.error(e);
+    setStatus('PDF पढ़ने में दिक्कत: ' + (e && e.message ? e.message : e), 'err');
+  }
+}
+async function handleDxfFile(file) {
+  const mauza = $('in-mauza').value.trim() || 'Srikishun';
+  const sheet = $('in-sheet').value.trim() || '03';
+  setStatus('DXF पढ़ा जा रहा है…');
+  try {
+    const text = await file.text();
+    const parsed = parseDxfText(text);
+    if (!parsed.segFlat.length) { setStatus('DXF में कोई LWPOLYLINE नहीं मिली।', 'err'); return; }
+    const rec = { id: mauza + '/' + sheet, mauza, sheet, createdAt: Date.now(), ...parsed };
+    await idbPut(rec);
+    setStatus(`✓ सहेजा गया: ${mauza} Sheet ${sheet} (DXF) — ${Math.round(parsed.segFlat.length / 6).toLocaleString('en-IN')} लाइनें।`, 'ok');
+    await refreshSheetList();
+    await openSheet(rec);
+  } catch (e) {
+    console.error(e);
+    setStatus('DXF पढ़ने में दिक्कत: ' + (e && e.message ? e.message : e), 'err');
+  }
+}
+function reportSheetRec(data, mauza, sheet) {
+  const built = buildReportSheet(data);
+  const id = `${mauza}/${sheet}/batwara-${String(data.khesra).replace(/\s+/g, '-')}`;
+  return {
+    id, mauza, sheet: sheet + ' (बँटवारा ' + data.khesra + ')',
+    kind: 'report', createdAt: Date.now(), lastOpenedAt: Date.now(),
+    report: data, segFlat: built.segFlat, words: built.words,
+    pageW: built.pageW, pageH: built.pageH, bbox: built.bbox,
+  };
+}
+function setPlotFromPart(i) {
+  const part = state.sheet.report.parts[i];
+  const axes = state.sheet.report.axes || sheetAxes();
+  const sides = sideLengths(part.polygon, axes.north, axes.east); // payload space axes (report payload carries them)
+  const sidesFt = sides ? {
+    north: sides.north * state.ftPerUnit, east: sides.east * state.ftPerUnit,
+    south: sides.south * state.ftPerUnit, west: sides.west * state.ftPerUnit } : null;
+  const khesra = `${state.sheet.report.khesra} / हिस्सा ${i + 1}`;
+  $('in-khesra').value = String(i + 1);
+  state.plot = { khesra, partName: part.name || '', partIndex: i,
+    polygon: part.polygon, areaSqft: part.areaSqft, sidesFt, sides, axes,
+    source: 'report', label: null };
+  state.division = null;
+  showPlotResult({ areaSqft: part.areaSqft, sidesFt, sides, axes, source: 'report' }, null);
+  draw();
+}
+
+/* ================= map view ================= */
+function viewSize() { return { w: canvas.clientWidth, h: canvas.clientHeight }; }
+function toView(x, y) {
+  if (state.sheet && state.sheet.kind === 'dxf' && state.dxfView) {
+    const v = state.dxfView;
+    return [(x - v.minX) * v.k, (v.maxY - y) * v.k];
+  }
+  if (state.sheet && state.sheet.kind === 'report' && state.reportView) {
+    const v = state.reportView;
+    return [(x - v.minX) * v.k, (v.maxY - y) * v.k];
+  }
+  if (state.baseViewport) return state.baseViewport.convertToViewportPoint(x, y);
+  return [x, y];
+}
+function fromView(px, py) {
+  if (state.sheet && state.sheet.kind === 'dxf' && state.dxfView) {
+    const v = state.dxfView;
+    return [px / v.k + v.minX, v.maxY - py / v.k];
+  }
+  if (state.sheet && state.sheet.kind === 'report' && state.reportView) {
+    const v = state.reportView;
+    return [px / v.k + v.minX, v.maxY - py / v.k];
+  }
+  if (state.baseViewport) {
+    const t = state.baseViewport.transform; // PDF -> viewport
+    const det = t[0] * t[3] - t[1] * t[2];
+    const dx = px - t[4], dy = py - t[5];
+    return [(dx * t[3] - dy * t[2]) / det, (dy * t[0] - dx * t[1]) / det];
+  }
+  return [px, py];
+}
+function viewBounds() {
+  if (state.sheet && state.sheet.kind === 'dxf' && state.dxfView) return { w: state.dxfView.w, h: state.dxfView.h };
+  if (state.sheet && state.sheet.kind === 'report' && state.reportView) return { w: state.reportView.w, h: state.reportView.h };
+  if (state.baseViewport) return { w: state.baseViewport.width, h: state.baseViewport.height };
+  return { w: 1000, h: 1400 };
+}
+function sizeCanvas() {
+  dpr = window.devicePixelRatio || 1;
+  const { w, h } = viewSize();
+  canvas.width = Math.max(1, Math.round(w * dpr));
+  canvas.height = Math.max(1, Math.round(h * dpr));
+}
+function fitView() {
+  const { w: cw, h: ch } = viewSize();
+  const b = viewBounds();
+  if (!cw || !ch || !b.w) return;
+  state.zoom = Math.min(cw / b.w, ch / b.h) * 0.98;
+  state.panX = (cw - b.w * state.zoom) / 2;
+  state.panY = (ch - b.h * state.zoom) / 2;
+}
+async function renderBase() {
+  if (!state.pdfPage) return;
+  // New base (sheet / rotation) invalidates any crisp-zoom region.
+  state.regionCanvas = null; state.regionRect = null; state.regionSeq++;
+  const vp = state.pdfPage.getViewport({ scale: 1.5, rotation: state.rotation });
+  state.baseCanvas = document.createElement('canvas');
+  state.baseCanvas.width = vp.width; state.baseCanvas.height = vp.height;
+  await state.pdfPage.render({ canvasContext: state.baseCanvas.getContext('2d'), viewport: vp }).promise;
+  state.baseViewport = state.pdfPage.getViewport({ scale: 1, rotation: state.rotation });
+  scheduleRegionRender();
+}
+// Crisp zoom: re-render ONLY the visible region from the vector PDF at
+// the current zoom, so lines stay thin when zoomed in. The full-page
+// base is a fixed 1.5x raster — zooming stretches it, which is why lines
+// looked fat. Verified against pdf.js source (PageViewport): offsetX /
+// offsetY add to the viewport transform's translation, so a NEGATIVE
+// offset of the visible rect's origin (in scale-S pixels) shifts the
+// page so the region lands at canvas (0,0). Canvas stays screen-sized,
+// so memory is bounded no matter the zoom.
+function scheduleRegionRender() {
+  clearTimeout(state.regionTimer);
+  state.regionTimer = setTimeout(renderRegion, 250);
+}
+async function renderRegion() {
+  const seq = ++state.regionSeq;
+  // PDF sheets only; DXF sheets have no pdfPage.
+  if (!state.pdfPage || !state.sheet || state.sheet.kind !== 'pdf') return;
+  const { w: cw, h: ch } = viewSize();
+  if (!cw || !ch) return;
+  // At or below the base raster's sharpness there is nothing to gain.
+  let S = state.zoom * (window.devicePixelRatio || 1);
+  if (S <= 1.5) {
+    if (state.regionCanvas) { state.regionCanvas = null; state.regionRect = null; draw(); }
+    return;
+  }
+  // Visible rect in scale-1 viewport coords (draw() maps viewport units
+  // to screen via dpr*z + pan).
+  const vx0 = -state.panX / state.zoom, vy0 = -state.panY / state.zoom;
+  const vw = cw / state.zoom, vh = ch / state.zoom;
+  if (S > 8) S = 8;
+  // Keep the region canvas screen-sized (cap 4096 px a side).
+  let pw = Math.ceil(vw * S), ph = Math.ceil(vh * S);
+  if (pw > 4096 || ph > 4096) {
+    S = Math.min(S, 4096 / vw, 4096 / vh);
+    if (S <= 1.5) return;
+    pw = Math.ceil(vw * S); ph = Math.ceil(vh * S);
+  }
+  const vp = state.pdfPage.getViewport({
+    scale: S, rotation: state.rotation,
+    offsetX: -vx0 * S, offsetY: -vy0 * S,
+  });
+  const off = document.createElement('canvas');
+  off.width = pw; off.height = ph;
+  try {
+    await state.pdfPage.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
+  } catch (e) { return; } // keep the old region / base — never blank the map
+  if (seq !== state.regionSeq) return; // a newer base / render superseded this
+  state.regionCanvas = off;
+  state.regionRect = { x: vx0, y: vy0, w: vw, h: vh };
+  draw();
+}
+function renderDxfBase() {
+  const [minX, minY, maxX, maxY] = state.sheet.dxfBbox;
+  const w = maxX - minX, h = maxY - minY;
+  const k = 1200 / Math.max(w, h);
+  state.dxfView = { minX, maxY, k, w: w * k, h: h * k };
+  const off = document.createElement('canvas');
+  off.width = Math.ceil(w * k); off.height = Math.ceil(h * k);
+  const c = off.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, off.width, off.height);
+  c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath();
+  const f = state.sheet.segFlat;
+  for (let i = 0; i < f.length; i += 6) {
+    c.moveTo((f[i] - minX) * k, (maxY - f[i + 1]) * k);
+    c.lineTo((f[i + 2] - minX) * k, (maxY - f[i + 3]) * k);
+  }
+  c.stroke();
+  state.baseCanvas = off;
+  state.baseViewport = null;
+}
+function renderReportBase() {
+  // Like renderDxfBase: draw the part boundaries on a white canvas and
+  // fit them to the view. Native coords are the original sheet's space.
+  const [minX, minY, maxX, maxY] = state.sheet.bbox;
+  const w = maxX - minX, h = maxY - minY;
+  const k = 1200 / Math.max(w, h);
+  state.reportView = { minX, maxY, k, w: w * k, h: h * k };
+  const off = document.createElement('canvas');
+  off.width = Math.ceil(w * k); off.height = Math.ceil(h * k);
+  const c = off.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, off.width, off.height);
+  c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath();
+  const f = state.sheet.segFlat;
+  for (let i = 0; i < f.length; i += 6) {
+    c.moveTo((f[i] - minX) * k, (maxY - f[i + 1]) * k);
+    c.lineTo((f[i + 2] - minX) * k, (maxY - f[i + 3]) * k);
+  }
+  c.stroke();
+  state.baseCanvas = off;
+  state.baseViewport = null;
+}
+// Pan/pinch fire pointermove far faster than the screen refreshes —
+// coalesce those redraws to one per animation frame (lag fix
+// 2026-12-01). All other draw() calls stay direct.
+let drawQueued = false;
+function scheduleDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; draw(); });
+}
+function draw() {
+  const { w: cw, h: ch } = viewSize();
+  if (!cw || !ch) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+  const z = state.zoom;
+  ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * state.panX, dpr * state.panY);
+  const b = viewBounds();
+  if (state.baseCanvas) ctx.drawImage(state.baseCanvas, 0, 0, b.w, b.h);
+  // Crisp-zoom region (rendered from the vector PDF at the current zoom)
+  // sits exactly over the visible rect, on top of the stretched base.
+  if (state.regionCanvas && state.regionRect) {
+    const r = state.regionRect;
+    ctx.drawImage(state.regionCanvas, r.x, r.y, r.w, r.h);
+  }
+  // division parts (polygons are DXF mm -> convert to native coords)
+  if (state.division) {
+    state.division.parts.forEach((p, i) => {
+      ctx.beginPath();
+      nativePoly(p.polygon).forEach((pt, j) => { const [x, y] = toView(pt[0], pt[1]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath();
+      ctx.fillStyle = PARTY_COLORS[i % PARTY_COLORS.length] + '55';
+      ctx.fill();
+    });
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3 / z;
+    for (const d of state.division.dividers) {
+      const [x1, y1] = toView(...dxfToNative(d.p1[0], d.p1[1])), [x2, y2] = toView(...dxfToNative(d.p2[0], d.p2[1]));
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.fillStyle = '#111'; ctx.font = `bold ${15 / z}px sans-serif`; ctx.textAlign = 'center';
+    state.division.parts.forEach((p, i) => {
+      const c = dxfToNative(...centroid(p.polygon));
+      const [x, y] = toView(c[0], c[1]);
+      ctx.fillText(String(i + 1), x, y - 4 / z);
+      ctx.font = `${12 / z}px sans-serif`;
+      ctx.fillText(p.dismil.toFixed(2) + ' dismil', x, y + 12 / z);
+      ctx.font = `bold ${15 / z}px sans-serif`;
+    });
+  }
+  // current plot highlight (DXF mm -> native coords)
+  if (state.plot) {
+    ctx.beginPath();
+    nativePoly(state.plot.polygon).forEach((pt, j) => { const [x, y] = toView(pt[0], pt[1]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(22,163,74,0.25)'; ctx.fill();
+    ctx.strokeStyle = '#166534'; ctx.lineWidth = 2.5 / z; ctx.stroke();
+    const c = dxfToNative(...centroid(state.plot.polygon));
+    const [cx, cy] = toView(c[0], c[1]);
+    ctx.fillStyle = '#14532d'; ctx.font = `bold ${15 / z}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(state.plot.khesra, cx, cy);
+  }
+  // auto-close bridges: the straight lines the app itself added to
+  // close the face — drawn orange dashed so the user can verify each
+  // one against the real boundary (coords are the sheet's native space).
+  if (state.plot && state.plot.bridges) {
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3 / z;
+    ctx.setLineDash([9 / z, 6 / z]);
+    ctx.fillStyle = '#ea580c';
+    for (const [a, b] of state.plot.bridges) {
+      const [x1, y1] = toView(a[0], a[1]), [x2, y2] = toView(b[0], b[1]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x1, y1, 4 / z, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, y2, 4 / z, 0, 7); ctx.fill();
+    }
+    ctx.setLineDash([]);
+  }
+  // manual trace
+  if (state.tracePts.length) {
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5 / z;
+    ctx.beginPath();
+    state.tracePts.forEach((p, j) => { const [x, y] = toView(p[0], p[1]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    if (state.tracePts.length > 2) ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = '#b45309';
+    for (const p of state.tracePts) {
+      const [x, y] = toView(p[0], p[1]);
+      ctx.beginPath(); ctx.arc(x, y, 5 / z, 0, 7); ctx.fill();
+    }
+  }
+  // measure
+  if (state.measurePts.length) {
+    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2 / z;
+    ctx.beginPath();
+    state.measurePts.forEach((p, j) => { const [x, y] = toView(p[0], p[1]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+    ctx.fillStyle = '#1d4ed8';
+    for (const p of state.measurePts) {
+      const [x, y] = toView(p[0], p[1]);
+      ctx.beginPath(); ctx.arc(x, y, 5 / z, 0, 7); ctx.fill();
+    }
+    if (state.measurePts.length === 2) {
+      const ft = measureFt(state.measurePts[0], state.measurePts[1]);
+      const [mx, my] = toView((state.measurePts[0][0] + state.measurePts[1][0]) / 2, (state.measurePts[0][1] + state.measurePts[1][1]) / 2);
+      ctx.font = `bold ${14 / z}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(fmtFt(ft) + '  (' + (ft / FT_PER_KADI).toFixed(1) + ' कड़ी)', mx, my - 8 / z);
+    }
+  }
+}
+function measureFt(a, b) {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return d * state.ftPerUnit; // set in openSheet per sheet kind
+}
+// DXF mm -> the sheet's native coords (PDF user space for PDF sheets:
+// dxfToPdf gives PyMuPDF coords (y down), flip y by the page height;
+// identity for DXF sheets).
+function dxfToNative(dx, dy) {
+  if (!state.sheet || state.sheet.kind === 'dxf' || state.sheet.kind === 'report') return [dx, dy]; // report polygons live in the payload's own space — toView/reportView handles them directly
+  const [px, py] = dxfToPdf(dx, dy);
+  return [px, state.sheet.pageH - py];
+}
+function nativePoly(dxfPoly) { return dxfPoly.map(p => dxfToNative(p[0], p[1])); }
+function buildEndpoints() {
+  const f = state.sheet.segFlat;
+  const ep = new Float64Array(f.length / 6 * 4);
+  let j = 0;
+  for (let i = 0; i < f.length; i += 6) { ep[j++] = f[i]; ep[j++] = f[i + 1]; ep[j++] = f[i + 2]; ep[j++] = f[i + 3]; }
+  state.endpoints = ep;
+}
+function nearestEndpoint(p, tolNative) {
+  const ep = state.endpoints;
+  if (!ep) return null;
+  let best = null, bd = Infinity;
+  for (let i = 0; i < ep.length; i += 2) {
+    const dx = ep[i] - p[0], dy = ep[i + 1] - p[1];
+    const d2 = dx * dx + dy * dy;
+    if (d2 < bd) { bd = d2; best = [ep[i], ep[i + 1]]; }
+  }
+  return bd <= tolNative * tolNative ? best : null;
+}
+function nativeTol() {
+  // 15 screen px in native units
+  if (state.sheet.kind === 'dxf' && state.dxfView) return 15 / state.zoom / state.dxfView.k;
+  if (state.sheet.kind === 'report' && state.reportView) return 15 / state.zoom / state.reportView.k;
+  return 15 / state.zoom; // PDF: 1 view unit = 1 pt at scale 1
+}
+
+/* ---------- open sheet ---------- */
+async function openSheet(rec) {
+  state.sheet = rec;
+  state.ftPerUnit = rec.kind === 'dxf' ? FT_PER_MM
+    : rec.kind === 'report' ? ((rec.report && rec.report.ftPerUnit) || FT_PER_PT) : FT_PER_PT;
+  state.reportView = null; state.baseCanvas = null; state.baseViewport = null;
+  state.pdfPage = null; state.pdfDoc = null;
+  state.regionCanvas = null; state.regionRect = null;
+  // History: stamp last-opened (the sheets list sorts by it).
+  rec.lastOpenedAt = Date.now();
+  idbPut(rec).catch(console.error);
+  state.plot = null; state.division = null; state.tracePts = []; state.measurePts = [];
+  state.traceMode = false; state.measureMode = false;
+  $('trace-card').style.display = 'none';
+  $('plot-result').classList.add('hidden');
+  $('divide-card').classList.add('hidden');
+  $('report-card').classList.add('hidden');
+  $('divide-result').innerHTML = '';
+  showMsg($('mark-msg'), '');
+  state.allPlots = null;
+  $('allplots-body').innerHTML = '';
+  $('btn-allplots-pdf').disabled = true;
+  $('btn-allplots-run').disabled = rec.kind !== 'pdf';
+  $('allplots-summary').textContent = rec.kind === 'pdf'
+    ? '“सभी प्लॉट का रकबा निकालें” दबाएँ — पूरी शीट नापी जाएगी (कुछ मिनट लग सकते हैं)।'
+    : 'DXF शीट पर सभी-प्लॉट सूची नहीं बनती — इसके लिए इसी शीट का PDF अपलोड करें।';
+  // All-plots list: report sheets already know every part's area —
+  // the parts ARE the plots, so build the list directly (no scan).
+  if (rec.kind === 'report') {
+    const rows = rec.report.parts.map((p, i) => ({
+      khesra: `${rec.report.khesra} / हिस्सा ${i + 1}` + (p.name ? ` (${p.name})` : ''),
+      ok: true, areaSqft: p.areaSqft, autoClosed: false, inferred: false,
+    }));
+    state.allPlots = rows;
+    $('allplots-summary').innerHTML = `यह बँटवारा शीट है — इसके <b>${rows.length} हिस्से</b> ही इसके प्लॉट हैं। किसी पंक्ति पर टैप करें — वह हिस्सा मैप पर खुलेगा और उसे फिर से बाँटा जा सकेगा।`;
+    renderAllPlotsTable(rows);
+    $('btn-allplots-pdf').disabled = !rows.length;
+  } else if (rec.kind === 'pdf' && rec.allPlots && rec.allPlots.length) {
+    // Saved scan from a previous session — show it instantly instead
+    // of re-measuring ~900 plots on every open (lag fix 2026-12-01).
+    state.allPlots = rec.allPlots;
+    renderAllPlotsTable(rec.allPlots);
+    $('btn-allplots-pdf').disabled = !rec.allPlots.some(r => r.ok);
+    $('allplots-summary').textContent = 'पिछली बार की नापी हुई सूची दिखाई जा रही है (सहेजी हुई)। दोबारा नापने के लिए “सभी प्लॉट का रकबा निकालें” दबाएँ — पूरी शीट नापी जाएगी (कुछ मिनट लग सकते हैं)।';
+  }
+  $('in-khesra').value = '';
+  $('sheet-title').textContent = rec.mauza + ' — Sheet ' + rec.sheet;
+  $('sheet-meta').textContent = rec.kind === 'report'
+    ? `बँटवारा शीट • ${rec.report.parts.length} हिस्से • खेसरा ${rec.report.khesra}`
+    : (rec.kind === 'pdf' ? 'PDF से नाप • DXF सिर्फ़ scale (16″ = 1 mile)' : 'DXF — सिर्फ़ scale; नाप के लिए PDF अपलोड करें') + ' • ' +
+    Math.round(rec.segFlat.length / 6).toLocaleString('en-IN') + ' lines';
+  $('screen-sheets').classList.add('hidden');
+  $('screen-sheet').classList.remove('hidden');
+  // Rotation is remembered per sheet: Sheet 02 -> 0°, everything else
+  // defaults to 270° (Sheet 3). The select follows the opened sheet, so
+  // the map never "automatically rotates to 270" on Sheet 2 again.
+  const defRot = String(rec.sheet) === '02' ? 0 : 270;
+  state.rotation = (typeof rec.rotation === 'number') ? rec.rotation : defRot;
+  $('in-rotation').value = String(state.rotation);
+  if (rec.kind === 'pdf') {
+    const ok = await ensurePdfJs();
+    if (ok) {
+      state.pdfDoc = await pdfjsLib.getDocument({ data: rec.pdf.slice(0) }).promise;
+      state.pdfPage = await state.pdfDoc.getPage(1);
+      await renderBase();
+    }
+  } else if (rec.kind === 'report') {
+    renderReportBase();
+  } else {
+    renderDxfBase();
+  }
+  buildEndpoints();
+  plotLabelCache = null;
+  chauhaddiToken++; // kisi purane plot ki chauhaddi run chal rahi ho to rok do
+  autoFillReportDetails(); // details map ke printed text se, warna blank
+  requestAnimationFrame(() => { sizeCanvas(); fitView(); draw(); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- mark plot: face comes from the PDF itself ----------
+   Flow (per user): PDF is saved on upload; on khesra entry the face is
+   extracted from the PDF's own vector lines inside the already-told
+   tight zoom window (±45 pt E-W x ±70 pt N-S around the label — the
+   plot fills ~2/3 of the frame, immediate neighbours only), plotted
+   over the crisp PDF rendering, and the area is computed from that
+   PDF face directly (1 pt = 330/72 ft). DXF is used ONLY to verify
+   the map scale (16" = 1 mile) — never as the measurement source,
+   because its blurred rendering drops points. If the tight window
+   cannot close a face (very large plot), wider windows are retried
+   and the window actually used is reported. */
+const FACE_WIN_X = 45, FACE_WIN_Y = 70; // pt, tight zoom window
+function segsInRectWindow(lx, ly, wx, wy, maxRect) {
+  const f = state.sheet.segFlat, out = [];
+  for (let i = 0; i < f.length; i += 6) {
+    if (Math.max(f[i + 4], f[i + 5]) > maxRect) continue;
+    const x1 = f[i], y1 = f[i + 1], x2 = f[i + 2], y2 = f[i + 3];
+    if (Math.max(x1, x2) < lx - wx || Math.min(x1, x2) > lx + wx ||
+        Math.max(y1, y2) < ly - wy || Math.min(y1, y2) > ly + wy) continue;
+    out.push([[x1, y1], [x2, y2]]);
+  }
+  return out;
+}
+function tryFaceOnce(segs, lx, ly, snapTol) {
+  const graph = buildGraph(segs, snapTol);
+  const faces = findFaces(graph);
+  const cands = [];
+  for (const fc of faces) {
+    const a = Math.abs(polyAreaSigned(fc));
+    if (a > 0 && pointInPoly(lx, ly, fc)) cands.push([a, fc]);
+  }
+  cands.sort((p, q) => p[0] - q[0]);
+  if (!cands.length) return null;
+  if (cands.length > 1 && cands[0][0] > 50 * cands[1][0]) return null; // outer frame, not the plot
+  return { face: cands[0][1], facesFound: faces.length };
+}
+function faceFromSegs(segs, lx, ly) {
+  const tryF = sg => {
+    for (const snapTol of [1.0, 2.0]) {
+      const r = tryFaceOnce(sg, lx, ly, snapTol);
+      if (r) return { ...r, snapTol };
+    }
+    return null;
+  };
+  const direct = tryF(segs);
+  if (direct) return { ...direct, autoClosed: false, bridges: [] };
+  // AUTO-CLOSE (user order): face khud band nahi hui to app khud band
+  // karega — pehle wide snap (3/5 pt) se near-miss kone jodte hain,
+  // phir khule siro par seedhi bridge linein (6 -> 30 pt, chhota gap
+  // pehle) daalkar har round ke baad face dobara try karte hain.
+  for (const snapTol of [3.0, 5.0]) {
+    const r = tryFaceOnce(segs, lx, ly, snapTol);
+    if (r) return { ...r, snapTol, autoClosed: true, bridges: [], maxGap: snapTol };
+  }
+  const ac = autoCloseSegs(segs, tryF, 2.0, [6, 12, 20, 30]);
+  if (ac) return { ...ac, autoClosed: true };
+  return null;
+}
+function extractFaceFromPdf(kh) {
+  const label = findLabel(state.sheet.words, kh, { unitScale: 1 });
+  if (!label) return { ok: false, error: 'LABEL_NOT_FOUND', khesra: kh };
+  const r = extractFaceAtPoint(label.pt[0], label.pt[1], label);
+  if (!r.ok) r.khesra = kh;
+  return r;
+}
+// Same extraction as extractFaceFromPdf, but around a KNOWN label point
+// (used by the all-plots scan, where every printed label — including
+// abbreviated ones and repeated numbers — is tried at its own position).
+function extractFaceAtPoint(lx, ly, label) {
+  const tries = [[FACE_WIN_X, FACE_WIN_Y], [90, 90], [180, 180]];
+  for (const [wx, wy] of tries) {
+    const segs = segsInRectWindow(lx, ly, wx, wy, 400);
+    if (segs.length < 3) continue;
+    const r = faceFromSegs(segs, lx, ly);
+    if (r) {
+      // Area straight from the PDF face (PDF pt space) — no DXF round-trip.
+      const areaSqft = polyArea(r.face) * FT_PER_PT * FT_PER_PT;
+      // DXF-mm copy kept only so divide/report code (DXF-based) still works.
+      const dxfPoly = r.face.map(p => pdfToDxf(p[0], state.sheet.pageH - p[1]));
+      const axes = sheetAxes();
+      const sides = sideLengths(dxfPoly, axes.north, axes.east);
+      const sidesFt = sides ? {
+        north: sides.north * FT_PER_MM, east: sides.east * FT_PER_MM,
+        south: sides.south * FT_PER_MM, west: sides.west * FT_PER_MM } : null;
+      return { ok: true, polygon: dxfPoly, polygonPdf: r.face, areaSqft, label, sides, sidesFt, axes,
+               snapTol: r.snapTol, facesFound: r.facesFound, windowUsed: [wx, wy], source: 'pdf-face',
+               autoClosed: !!r.autoClosed, bridges: r.bridges || [], maxGapFt: (r.maxGap || 0) * FT_PER_PT };
+    }
+  }
+  return { ok: false, error: 'NO_FACE', label };
+}
+// Auto-zoom to the extracted face at the told level: face fills ~2/3 of
+// the frame with only immediate neighbours around it.
+function zoomToFace(faceNative) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of faceNative) {
+    const v = toView(p[0], p[1]);
+    minX = Math.min(minX, v[0]); maxX = Math.max(maxX, v[0]);
+    minY = Math.min(minY, v[1]); maxY = Math.max(maxY, v[1]);
+  }
+  const { w: cw, h: ch } = viewSize();
+  const bw = Math.max(maxX - minX, 1), bh = Math.max(maxY - minY, 1);
+  if (!cw || !ch) return;
+  const nz = Math.max(0.2, Math.min(12, Math.min(cw * 0.66 / bw, ch * 0.66 / bh)));
+  state.zoom = nz;
+  state.panX = cw / 2 - ((minX + maxX) / 2) * nz;
+  state.panY = ch / 2 - ((minY + maxY) / 2) * nz;
+}
+
+/* ---------- CHAUHADDI AUTO-FILL + REPORT DETAILS FROM MAP ----------
+   User order: "Chauhaddi automatically fill kardo map ke north south
+   east west ke khasra se, aur report ka baki details ho sake to pdf
+   map se nikal liya karo ya blank chor do."
+   Chauhaddi: for each of the plot's four sides (true N/S/E/W chains in
+   DXF coords), sample points along the side, step a few mm OUTSIDE the
+   boundary along the side's outward normal, and read whatever plot
+   face / printed label sits there — that neighbour's khesra is the
+   chauhaddi for that side. A side touching two plots yields both
+   numbers, in side order. Directions no neighbour is found for stay
+   BLANK. If probing finds nothing for a side, a bounding-box-range
+   nearest-label check (labels just beyond that side, within the
+   plot's span on that axis) fills it — still only from real printed
+   labels on this sheet, never a guess.
+   Report details: thana / anchal / district / pin / thana-no / khata
+   are filled ONLY when the PDF map's own printed text states them
+   (labelled "Thana:", "District:" etc. in the sheet's title block);
+   anything not printed on the map stays BLANK — no hard-coded
+   defaults, no stale values from a previous sheet. */
+let plotLabelCache = null; // {sheetId, labels:[{khesra,pt,text,inferred,dxf}]}
+function nativeToDxfPt(nx, ny) {
+  if (!state.sheet || state.sheet.kind === 'dxf' || state.sheet.kind === 'report') return [nx, ny];
+  return pdfToDxf(nx, state.sheet.pageH - ny);
+}
+function getPlotLabelsCached() {
+  if (!state.sheet) return [];
+  if (plotLabelCache && plotLabelCache.sheetId === state.sheet.id) return plotLabelCache.labels;
+  const labels = collectPlotLabels(state.sheet.words).map(c => ({ ...c, dxf: nativeToDxfPt(c.pt[0], c.pt[1]) }));
+  // Genuine chhote khesra (1-2 digit): kuch sheets par khesra 1, 2, … 99
+  // se shuru hote hain — wahan '99' koi abbreviation nahi, pura number
+  // hai. Pehchan (listAllKhesra ke guard se synced): is number ke ±15
+  // ke andar ka koi FULL (3+ digit) label 120 pt ke andar chhapa ho.
+  // Sirf FULL label saboot hai — padosi 1-2 digit words khud
+  // abbreviations hote hain ('70' Sheet 3 par '69' ke paas hai; use
+  // ginne se '69' bogus khesra 69 ban jata, woh 1469 hai). Bade-number
+  // wali sheet par chhota tukda is test se pass nahi hota, kyunki
+  // padosi FULL label 14xx hote hain (±15 se bahar).
+  for (const w of state.sheet.words) {
+    const t = String(w[4]);
+    if (!/^\d{1,2}$/.test(t)) continue;
+    const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+    if (labels.some(l => Math.hypot(l.pt[0] - cx, l.pt[1] - cy) < 3)) continue;
+    const v = parseInt(t, 10);
+    let near = 0;
+    for (const w2 of state.sheet.words) {
+      const t2 = String(w2[4]);
+      if (!/^\d{3,}$/.test(t2)) continue;
+      if (Math.abs(parseInt(t2, 10) - v) > 15) continue;
+      const ox = (w2[0] + w2[2]) / 2, oy = (w2[1] + w2[3]) / 2;
+      if (Math.hypot(ox - cx, oy - cy) < 120) near++;
+    }
+    if (near >= 1) labels.push({ khesra: t, pt: [cx, cy], text: t, inferred: false, dxf: nativeToDxfPt(cx, cy) });
+  }
+  plotLabelCache = { sheetId: state.sheet.id, labels };
+  return labels;
+}
+// Light face lookup for probing (direct snap only, NO auto-close
+// bridging — a neighbour that needs bridging is still caught by the
+// nearest-label fallback below, and probing stays fast).
+function lightFaceAt(nx, ny) {
+  for (const [wx, wy] of [[90, 90], [180, 180]]) {
+    const segs = segsInRectWindow(nx, ny, wx, wy, 400);
+    if (segs.length < 3) continue;
+    for (const snapTol of [1.0, 2.0]) {
+      const r = tryFaceOnce(segs, nx, ny, snapTol);
+      if (r) return r.face;
+    }
+  }
+  return null;
+}
+function probeNeighbourLabel(probeDxf, labels) {
+  const selfKh = state.plot ? String(state.plot.khesra) : '';
+  const [nx, ny] = dxfToNative(probeDxf[0], probeDxf[1]);
+  const face = lightFaceAt(nx, ny);
+  if (face) {
+    // numeric khesra label printed inside the neighbour's face
+    let best = null, bd = Infinity;
+    for (const c of labels) {
+      if (String(c.khesra) === selfKh) continue;
+      if (!pointInPoly(c.pt[0], c.pt[1], face)) continue;
+      const d = Math.hypot(c.pt[0] - nx, c.pt[1] - ny);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (best) return best.khesra;
+    // no number inside — a named feature (road / hill block / nala)?
+    // collect printed alphabetic words inside the face, in map order.
+    const skip = new Set(['sheet', 'mauza', 'thana', 'anchal', 'district', 'scale', 'map', 'cadastral', 'plot', 'no', 'the']);
+    const wordsIn = [];
+    for (const w of state.sheet.words) {
+      const t = String(w[4]).trim();
+      if (!/^[A-Za-z][A-Za-z.]{2,}$/.test(t) || skip.has(t.toLowerCase())) continue;
+      const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+      if (pointInPoly(cx, cy, face)) wordsIn.push({ t, cx, cy });
+    }
+    if (wordsIn.length) {
+      wordsIn.sort((a, b) => (b.cy - a.cy) || (a.cx - b.cx)); // top line first, left to right
+      const seen = new Set(), parts = [];
+      for (const w of wordsIn) {
+        const k = w.t.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k); parts.push(w.t);
+        if (parts.length >= 3) break;
+      }
+      if (parts.length) return parts.join(' ');
+    }
+    return null; // a real face, but unlabelled (blank area / own-plot spill)
+  }
+  // no closed face at the probe point — nearest printed label within
+  // ~15 mm (DXF) of the probe, excluding the plot itself.
+  let best = null, bd = Infinity;
+  for (const c of labels) {
+    if (String(c.khesra) === selfKh) continue;
+    const d = Math.hypot(c.dxf[0] - probeDxf[0], c.dxf[1] - probeDxf[1]);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best && bd <= 15 ? best.khesra : null;
+}
+async function computeChauhaddiByProbing(token) {
+  const axes = state.plot.axes || sheetAxes();
+  const sides = sideLengths(state.plot.polygon, axes.north, axes.east);
+  const out = { north: [], south: [], east: [], west: [] };
+  if (!sides) return out;
+  const labels = getPlotLabelsCached();
+  const cen = centroid(state.plot.polygon);
+  for (const dirName of ['north', 'east', 'south', 'west']) {
+    const chain = sides.chains[dirName];
+    if (!chain || chain.length < 2) continue;
+    const total = chainLen(chain);
+    if (!total) continue;
+    const fracs = total < 12 ? [0.5] : total < 28 ? [0.3, 0.7] : [0.18, 0.5, 0.82];
+    for (const fr of fracs) {
+      if (token !== chauhaddiToken) return null;
+      const s = total * fr;
+      const pS = pointAtArc(chain, s);
+      const pA = pointAtArc(chain, Math.min(total, s + 1.5));
+      const pB = pointAtArc(chain, Math.max(0, s - 1.5));
+      let tx = pA[0] - pB[0], ty = pA[1] - pB[1];
+      const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      // outward normal: perpendicular to the side, pointing away from centroid
+      let nxv = -ty, nyv = tx;
+      if ((pS[0] - cen[0]) * nxv + (pS[1] - cen[1]) * nyv < 0) { nxv = -nxv; nyv = -nyv; }
+      let found = null;
+      for (const off of [3.2, 6.5, 11, 17]) {
+        const probe = [pS[0] + nxv * off, pS[1] + nyv * off];
+        if (pointInPoly(probe[0], probe[1], state.plot.polygon)) continue;
+        found = probeNeighbourLabel(probe, labels);
+        if (found) break;
+      }
+      if (found && String(found) !== String(state.plot.khesra) && !out[dirName].includes(found)) out[dirName].push(found);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  return out;
+}
+function chauhaddiByBbox(poly, selfKh, labelsOverride, reach, axes) {
+  // Directions are measured along the sheet's axes, not raw DXF x/y:
+  // project every point with E(p) = p·east and N(p) = p·north. Under
+  // the EN identity axes this is exactly the old x/y behaviour; under
+  // Sheet-2 axes (north -x, east +y) the four directions follow the
+  // sheet instead of coming out rotated 90° (bug 2026-12-01).
+  axes = axes || sheetAxes();
+  const E = p => p[0] * axes.east[0] + p[1] * axes.east[1];
+  const N = p => p[0] * axes.north[0] + p[1] * axes.north[1];
+  const labels = (labelsOverride || getPlotLabelsCached()).filter(l => String(l.khesra) !== String(selfKh));
+  let minE = Infinity, maxE = -Infinity, minN = Infinity, maxN = -Infinity;
+  for (const p of poly) {
+    const e = E(p), n = N(p);
+    minE = Math.min(minE, e); maxE = Math.max(maxE, e);
+    minN = Math.min(minN, n); maxN = Math.max(maxN, n);
+  }
+  const REACH = reach || 55, SPAN = 10; // mm in DXF space
+  const pick = (cands, distOf, orderOf) => {
+    if (!cands.length) return [];
+    const minD = Math.min(...cands.map(distOf));
+    return cands.filter(c => distOf(c) <= minD + 18).sort((a, b) => orderOf(a) - orderOf(b))
+      .slice(0, 3).map(c => c.khesra);
+  };
+  const inE = l => E(l.dxf) >= minE - SPAN && E(l.dxf) <= maxE + SPAN;
+  const inN = l => N(l.dxf) >= minN - SPAN && N(l.dxf) <= maxN + SPAN;
+  return {
+    north: pick(labels.filter(l => inE(l) && N(l.dxf) > maxN + 0.5 && N(l.dxf) < maxN + REACH), l => N(l.dxf) - maxN, l => E(l.dxf)),
+    south: pick(labels.filter(l => inE(l) && N(l.dxf) < minN - 0.5 && N(l.dxf) > minN - REACH), l => minN - N(l.dxf), l => E(l.dxf)),
+    east: pick(labels.filter(l => inN(l) && E(l.dxf) > maxE + 0.5 && E(l.dxf) < maxE + REACH), l => E(l.dxf) - maxE, l => -N(l.dxf)),
+    west: pick(labels.filter(l => inN(l) && E(l.dxf) < minE - 0.5 && E(l.dxf) > minE - REACH), l => minE - E(l.dxf), l => -N(l.dxf)),
+  };
+}
+let chauhaddiToken = 0;
+async function autoFillChauhaddi() {
+  if (!state.plot || !state.sheet || !state.plot.polygon) return;
+  const plotRef = state.plot;
+  const token = ++chauhaddiToken;
+  const statusEl = $('chauhaddi-status');
+  if (statusEl) statusEl.textContent = '⏳ चौहद्दी map से auto-fill हो रही है — plot की चारों भुजाओं के बाहर के पड़ोसी खेसरा खोजे जा रहे हैं…';
+  await new Promise(r => setTimeout(r, 20));
+  if (token !== chauhaddiToken) return;
+  let result = { north: [], south: [], east: [], west: [] };
+  try {
+    if (state.sheet.kind === 'report') {
+      // Report sheets: the parts themselves are the neighbours —
+      // entries in the form हिस्सा N (नाम), no reach filter (1e9),
+      // excluding the current part's own entry.
+      const partLabels = state.sheet.report.parts.map((p, i) => ({
+        khesra: `हिस्सा ${i + 1}${p.name ? ' (' + p.name + ')' : ''}`,
+        dxf: centroid(p.polygon),
+      }));
+      const selfEntry = `हिस्सा ${(plotRef.partIndex ?? 0) + 1}${plotRef.partName ? ' (' + plotRef.partName + ')' : ''}`;
+      result = chauhaddiByBbox(plotRef.polygon, selfEntry, partLabels, 1e9, state.sheet.report.axes || sheetAxes());
+    } else if (state.sheet.kind === 'pdf') {
+      const probed = await computeChauhaddiByProbing(token);
+      if (probed === null || token !== chauhaddiToken) return;
+      result = probed;
+      const fb = chauhaddiByBbox(state.plot.polygon, state.plot.khesra, undefined, undefined, state.plot.axes || sheetAxes());
+      for (const k of ['north', 'south', 'east', 'west']) if (!result[k].length && fb[k].length) result[k] = fb[k];
+    } else {
+      result = chauhaddiByBbox(state.plot.polygon, state.plot.khesra, undefined, undefined, state.plot.axes || sheetAxes());
+    }
+  } catch (e) {
+    console.error('chauhaddi auto-fill failed', e);
+    try { result = chauhaddiByBbox(state.plot.polygon, state.plot.khesra, undefined, undefined, state.plot.axes || sheetAxes()); } catch (e2) { /* leave blank */ }
+  }
+  if (token !== chauhaddiToken || state.plot !== plotRef) return; // plot badal gaya — purani run ke results mat likho
+  $('rep-ch-n').value = result.north.join(', ');
+  $('rep-ch-s').value = result.south.join(', ');
+  $('rep-ch-e').value = result.east.join(', ');
+  $('rep-ch-w').value = result.west.join(', ');
+  if (state.plot) state.plot.chauhaddi = result;
+  const filled = ['north', 'south', 'east', 'west'].filter(k => result[k].length).length;
+  if (statusEl) statusEl.innerHTML = filled
+    ? '✓ चौहद्दी <b>map से auto-fill</b> हो गई (' + filled + '/4 तरफ पड़ोसी मिला)।' +
+      (filled < 4 ? ' जिस तरफ पड़ोसी प्लॉट नहीं मिला, वह तरफ <b>blank</b> छोड़ी है।' : '') +
+      ' रिपोर्ट बनाने से पहले हर तरफ map से मिलान कर लें — ग़लत लगे तो हाथ से बदल सकते हैं।'
+    : 'Map पर इस plot के आस-पास कोई पड़ोसी खेसरा नहीं पढ़ा जा सका — चौहद्दी <b>blank</b> छोड़ी है, ज़रूरत हो तो हाथ से भरें।';
+}
+/* ---------- report details from the PDF map's printed text ----------
+   Only LABELLED values are taken (title-block style "Thana : YourThana",
+   "Thana No. 111", "District - ", a standalone 6-digit PIN).
+   Unlabelled numbers on a cadastral sheet are plot numbers, so nothing
+   else is guessed. Whatever is not found stays blank. */
+function extractDetailsFromMap() {
+  const out = {};
+  if (!state.sheet || !state.sheet.words) return out;
+  const texts = state.sheet.words.map(w => String(w[4] || '').trim()).filter(Boolean);
+  const corpus = texts.join(' ');
+  const labelled = (labels) => {
+    // saare matches dekho aur pehla AKSHAR wala value lo — taaki
+    // "Thana No. 111" ke baad aane wala "Thana : YourThana" bhi pakda jaye
+    // (sirf number wala match naam nahi hota, woh thana-no alag se hai).
+    for (const lab of labels) {
+      const re = new RegExp(lab + '\\s*(?:no\\.?|number|नं\\.?)?\\s*[:\\-.]?\\s*([A-Za-z][A-Za-z ]{1,24}|\\d{1,6})', 'gi');
+      for (const m of corpus.matchAll(re)) {
+        let v = m[1].trim();
+        // cut the value at the next known label word
+        v = v.split(/\b(?:thana|anchal|circle|district|zila|sheet|mauza|pin|khata|khasra|scale|police)\b/i)[0].trim();
+        if (v && /^[A-Za-z]/.test(v)) return v;
+      }
+    }
+    return '';
+  };
+  const thanaNoM = corpus.match(/thana\s*(?:no\.?|number|नं\.?)\s*[:\-.]?\s*(\d{1,4})/i) ||
+                   corpus.match(/थाना\s*नं\.?\s*[:\-.]?\s*(\d{1,4})/);
+  if (thanaNoM) out.thanaNo = thanaNoM[1];
+  const thana = labelled(['thana', 'थाना']);
+  if (thana && !/^\d+$/.test(thana) && !/^no\b/i.test(thana)) out.thana = thana;
+  const anchal = labelled(['anchal', 'circle', 'अंचल']);
+  if (anchal && !/^\d+$/.test(anchal)) out.anchal = anchal;
+  const district = labelled(['district', 'zila', 'जिला']);
+  if (district && !/^\d+$/.test(district)) out.district = district;
+  const pinM = corpus.match(/\bpin\s*(?:code)?\s*[:\-.]?\s*(\d{6})\b/i) || corpus.match(/\b(\d{6})\b/);
+  if (pinM) out.pin = pinM[1];
+  const khataM = corpus.match(/khata\s*(?:no\.?)?\s*[:\-.]?\s*(\d{1,6})/i);
+  if (khataM) out.khata = khataM[1];
+  return out;
+}
+function autoFillReportDetails() {
+  if (!state.sheet) return;
+  // Report sheets: details travel inside the report itself.
+  if (state.sheet.kind === 'report') {
+    const r = state.sheet.report || {};
+    const setR = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
+    setR('rep-thana', r.thana); setR('rep-anchal', r.anchal); setR('rep-district', r.district);
+    setR('rep-pin', r.pin); setR('rep-thana-no', r.thanaNo); setR('rep-khata', r.khata);
+    setR('rep-ch-n', ''); setR('rep-ch-s', ''); setR('rep-ch-e', ''); setR('rep-ch-w', '');
+    const chStatusR = $('chauhaddi-status');
+    if (chStatusR) chStatusR.textContent = 'हिस्सा चुनते ही चौहद्दी अपने-आप भर जाएगी — आस-पास के हिस्सों से पढ़कर।';
+    const noteR = $('rep-auto-note');
+    if (noteR) noteR.textContent = 'विवरण बँटवारा रिपोर्ट से लिया गया है।';
+    return;
+  }
+  // Pehle PDF map ke title block se (extractDetailsFromMap) — map par
+  // jo mile woh hamesha jeet-ta hai. Phir, SIRF jaani hui Srikishun
+  // Sheet 03 ke liye, us sheet ke satyaapit (verified) details fallback
+  // ke roop me: us map ka title block legacy-encoding Devanagari me
+  // hai, padha nahi jata, isliye wahan map se kuch nahi milta. Koi
+  // dusri sheet ho aur map par kuch na mile to sab blank rehta hai
+  // (user order: "ho sake to pdf map se nikal liya karo ya blank chor do").
+  const fromMap = extractDetailsFromMap();
+  const isSrikishun03 = /srikishun/i.test(state.sheet.mauza || '') && String(state.sheet.sheet) === '03';
+  const fallback = isSrikishun03
+    ? { thana: 'YourThana', anchal: 'YourAnchal', district: '', pin: '000000', thanaNo: '111' }
+    : {};
+  const d = { ...fallback, ...fromMap }; // map first — map ka mila hua fallback ko hara deta hai
+  const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
+  set('rep-thana', d.thana); set('rep-anchal', d.anchal); set('rep-district', d.district);
+  set('rep-pin', d.pin); set('rep-thana-no', d.thanaNo); set('rep-khata', d.khata);
+  set('rep-ch-n', ''); set('rep-ch-s', ''); set('rep-ch-e', ''); set('rep-ch-w', '');
+  const chStatus = $('chauhaddi-status');
+  if (chStatus) chStatus.textContent = 'प्लॉट mark होते ही चौहद्दी अपने-आप भर जाएगी — हर तरफ के पड़ोसी प्लॉट का खेसरा map से पढ़कर। जिस तरफ कोई पड़ोसी प्लॉट न मिले, वह तरफ blank रहेगी।';
+  const note = $('rep-auto-note');
+  if (note) {
+    // Note saaf kehta hai: kya map se aaya, kya Srikishun 03 ke jaane
+    // hue details se bhara, aur kya blank raha.
+    const labelOf = { thana: 'थाना', anchal: 'अंचल', district: 'जिला', pin: 'पिन', thanaNo: 'थाना नं.', khata: 'खाता' };
+    const found = [], fromFallback = [], missing = [];
+    for (const k of ['thana', 'anchal', 'district', 'pin', 'thanaNo', 'khata']) {
+      if (fromMap[k]) found.push(labelOf[k] + ': ' + fromMap[k]);
+      else if (d[k]) fromFallback.push(labelOf[k] + ': ' + d[k]);
+      else missing.push(labelOf[k]);
+    }
+    const parts = [];
+    if (found.length) parts.push('✓ इस शीट के PDF map से मिला: <b>' + esc(found.join(' • ')) + '</b>');
+    if (fromFallback.length) parts.push('इस शीट के PDF map का title block पढ़ा नहीं गया — श्रीकिशुन शीट 03 के जाने हुए विवरण भरे गए हैं: <b>' + esc(fromFallback.join(' • ')) + '</b>');
+    if (missing.length) parts.push(esc(missing.join(', ')) + ' map पर नहीं मिला — <b>blank</b> रखा है (हाथ से भर सकते हैं)');
+    note.innerHTML = parts.length
+      ? parts.join(' — ') + '।'
+      : 'इस शीट के PDF map पर थाना/अंचल/जिला/पिन/खाता छपा नहीं मिला — ये details <b>blank</b> रखी हैं (हाथ से भर सकते हैं)।';
+  }
+}
+
+/* ---------- CLICK ON MAP = SELECT PLOT (user: "Map pe click kar ke") ----------
+   Tap/click inside any plot on the map: the app finds the face that
+   contains the tapped point (same PDF vector face engine as Mark),
+   reads the khesra label printed inside that face, and shows the
+   area + sides immediately — no need to type the khesra number.
+   If the tapped face has no readable label inside, the nearest label
+   is tried; if no face closes at the point, an honest message shows. */
+function extractFaceAtClick(cx, cy) {
+  const tries = [[FACE_WIN_X, FACE_WIN_Y], [90, 90], [180, 180], [260, 260]];
+  for (const [wx, wy] of tries) {
+    const segs = segsInRectWindow(cx, cy, wx, wy, 400);
+    if (segs.length < 3) continue;
+    const r = faceFromSegs(segs, cx, cy);
+    if (r) {
+      const areaSqft = polyArea(r.face) * FT_PER_PT * FT_PER_PT;
+      const dxfPoly = r.face.map(p => pdfToDxf(p[0], state.sheet.pageH - p[1]));
+      const axes = sheetAxes();
+      const sides = sideLengths(dxfPoly, axes.north, axes.east);
+      const sidesFt = sides ? { north: sides.north * FT_PER_MM, east: sides.east * FT_PER_MM, south: sides.south * FT_PER_MM, west: sides.west * FT_PER_MM } : null;
+      return { ok: true, polygon: dxfPoly, polygonPdf: r.face, areaSqft, sides, sidesFt, axes, snapTol: r.snapTol, facesFound: r.facesFound, windowUsed: [wx, wy], source: 'pdf-face', autoClosed: !!r.autoClosed, bridges: r.bridges || [], maxGapFt: (r.maxGap || 0) * FT_PER_PT };
+    }
+  }
+  return { ok: false, error: 'NO_FACE' };
+}
+function labelInsideFace(faceNative) {
+  // every printed label whose centre falls inside the tapped face
+  const inside = [];
+  for (const w of state.sheet.words) {
+    const t = String(w[4]);
+    if (!/^\d/.test(t)) continue;
+    const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+    if (pointInPoly(cx, cy, faceNative)) inside.push({ pt: [cx, cy], text: t });
+  }
+  if (!inside.length) return null;
+  // prefer a full khesra number (3+ digits or n/m); else the longest text
+  inside.sort((a, b) => {
+    const af = /^\d{3,}$/.test(a.text) || /^\d+\/\d+$/.test(a.text) ? 0 : 1;
+    const bf = /^\d{3,}$/.test(b.text) || /^\d+\/\d+$/.test(b.text) ? 0 : 1;
+    return af - bf || b.text.length - a.text.length;
+  });
+  const top = inside[0];
+  if (/^\d{3,}$/.test(top.text) || /^\d+\/\d+$/.test(top.text)) return { khesra: top.text, label: { pt: top.pt, text: top.text, abbreviated: false } };
+  // abbreviated label inside the face — resolve the full number from neighbours
+  const cands = collectPlotLabels(state.sheet.words).filter(c => Math.hypot(c.pt[0] - top.pt[0], c.pt[1] - top.pt[1]) < 3);
+  if (cands.length) return { khesra: cands[0].khesra, label: { pt: top.pt, text: top.text, abbreviated: cands[0].inferred } };
+  return { khesra: top.text, label: { pt: top.pt, text: top.text, abbreviated: true } };
+}
+async function selectPlotAtPoint(nx, ny) {
+  // Report sheet: no face extraction — the parts ARE the faces.
+  if (state.sheet.kind === 'report') {
+    const parts = state.sheet.report.parts;
+    for (let i = 0; i < parts.length; i++) {
+      if (pointInPoly(nx, ny, parts[i].polygon)) { setPlotFromPart(i); return; }
+    }
+    showMsg($('mark-msg'),
+      `<b>यहाँ कोई हिस्सा नहीं है।</b><br>किसी हिस्से के <b>अंदर</b> टैप करें।`, 'err');
+    return;
+  }
+  const toast = $('tap-toast');
+  if (toast) { toast.textContent = '🔍 Plot pehchana ja raha hai…'; toast.style.display = 'block'; }
+  showMsg($('mark-msg'), '👆 Map click — is jagah ka plot pehchana ja raha hai…', 'info');
+  await new Promise(r => setTimeout(r, 10));
+  if (state.sheet.kind !== 'pdf') {
+    // DXF sheet: nearest label fallback
+    let best = null, bd = Infinity;
+    for (const w of state.sheet.words) {
+      const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+      const d = Math.hypot(cx - nx, cy - ny);
+      if (d < bd) { bd = d; best = w; }
+    }
+    if (best && /^\d/.test(String(best[4]))) { $('in-khesra').value = String(best[4]); if (toast) toast.style.display = 'none'; markPlot(); return; }
+    showMsg($('mark-msg'), 'Is jagah koi plot nahi mila. Sahi nap ke liye is sheet ka PDF upload karein.', 'err');
+    if (toast) toast.style.display = 'none';
+    return;
+  }
+  const res = extractFaceAtClick(nx, ny);
+  if (!res.ok) {
+    // fallback: nearest printed khesra label within ~35 pt of the tap
+    let best = null, bd = Infinity;
+    for (const w of state.sheet.words) {
+      if (!/^\d/.test(String(w[4]))) continue;
+      const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+      const d = Math.hypot(cx - nx, cy - ny);
+      if (d < bd) { bd = d; best = { w, cx, cy }; }
+    }
+    if (best && bd < 35) {
+      const full = collectPlotLabels(state.sheet.words).find(c => Math.hypot(c.pt[0] - best.cx, c.pt[1] - best.cy) < 3);
+      const kh = full ? full.khesra : String(best.w[4]);
+      $('in-khesra').value = kh;
+      if (toast) toast.style.display = 'none';
+      showMsg($('mark-msg'), '👆 Click ke sabse paas wala plot — Khesra <b>' + esc(kh) + '</b> khola gaya hai.', 'info');
+      markPlot();
+      return;
+    }
+    showMsg($('mark-msg'), '<b>Is jagah koi band plot (face) nahi mila.</b> Shayad aapne boundary line, road ya khali jagah par tap kiya hai. Plot ke <b>andar</b>, number ke paas tap karein — ya khesra number dal kar Mark dabayein.', 'err');
+    if (toast) { toast.textContent = '👆 Plot ke andar tap karein'; setTimeout(() => { toast.style.display = 'none'; }, 2200); }
+    return;
+  }
+  const found = labelInsideFace(res.polygonPdf);
+  const kh = found ? found.khesra : '—';
+  const label = found ? found.label : { pt: [nx, ny], text: '', abbreviated: false };
+  if (found) $('in-khesra').value = /^\d+$/.test(kh) || /^\d+\/\d+$/.test(kh) ? kh : $('in-khesra').value;
+  state.plot = { khesra: kh, polygon: res.polygon, areaSqft: res.areaSqft, sidesFt: res.sidesFt, axes: res.axes, source: 'pdf-face', label, autoClosed: !!res.autoClosed, bridges: (res.bridges && res.bridges.length) ? res.bridges : null };
+  state.division = null;
+  res.khesra = kh;
+  showPlotResult(res, label);
+  showMsg($('mark-msg'), '✅ <b>Map click se plot mil gaya' + (kh !== '—' ? ' — Khesra ' + esc(kh) : '') + '</b> • Rakba: <b>' + (res.areaSqft / SQFT_PER_DISMIL).toFixed(2) + ' dismil</b> (' + Math.round(res.areaSqft).toLocaleString('en-IN') + ' sq ft). Neeche bantwara aur report bhi bana sakte hain.', 'ok');
+  if (toast) { toast.textContent = kh !== '—' ? '✓ Khesra ' + kh + ' — ' + (res.areaSqft / SQFT_PER_DISMIL).toFixed(2) + ' dismil' : '✓ Plot mil gaya'; setTimeout(() => { toast.style.display = 'none'; }, 2600); }
+  // scroll the result into view on phones, keep map visible on desktop
+  if (window.innerWidth < 700) $('plot-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  draw();
+}
+
+function windowSegments(lx, ly, W, maxRect) {
+  const f = state.sheet.segFlat, out = [];
+  for (let i = 0; i < f.length; i += 6) {
+    const rw = f[i + 4], rh = f[i + 5];
+    if (Math.max(rw, rh) > maxRect) continue;
+    const x1 = f[i], y1 = f[i + 1], x2 = f[i + 2], y2 = f[i + 3];
+    if (Math.max(x1, x2) < lx - W || Math.min(x1, x2) > lx + W ||
+        Math.max(y1, y2) < ly - W || Math.min(y1, y2) > ly + W) continue;
+    out.push([[x1, y1], [x2, y2]]);
+  }
+  return out;
+}
+async function markPlot() {
+  const kh = $('in-khesra').value.trim();
+  if (!kh) { showMsg($('mark-msg'), 'खेसरा नं. डालें।', 'err'); return; }
+  // Report sheet: the "khesra" is a part number (1..N), "हिस्सा N", or a
+  // party name — no face extraction, the part IS the plot.
+  if (state.sheet.kind === 'report') {
+    const parts = state.sheet.report.parts;
+    let idx = -1;
+    const num = parseInt(kh, 10);
+    if (!isNaN(num) && num >= 1 && num <= parts.length) idx = num - 1;
+    if (idx < 0) {
+      const m = kh.match(/हिस्सा\s*(\d+)/);
+      if (m) { const n2 = parseInt(m[1], 10); if (n2 >= 1 && n2 <= parts.length) idx = n2 - 1; }
+    }
+    if (idx < 0) {
+      const low = kh.toLowerCase();
+      idx = parts.findIndex(p => (p.name || '').toLowerCase().includes(low));
+    }
+    if (idx < 0) {
+      showMsg($('mark-msg'), `हिस्सा <b>${esc(kh)}</b> नहीं मिला — 1 से ${parts.length} तक नंबर डालें, या हिस्सेदार का नाम।`, 'err');
+      return;
+    }
+    setPlotFromPart(idx);
+    return;
+  }
+  const isDxf = state.sheet.kind === 'dxf';
+  const label = findLabel(state.sheet.words, kh, { unitScale: isDxf ? DXF_S : 1 });
+  if (!label) {
+    showMsg($('mark-msg'), `खेसरा <b>${esc(kh)}</b> का लेबल इस शीट में नहीं मिला। नंबर जाँचें — या यह खेसरा इस शीट में है ही नहीं (gap हो सकता है)।`, 'err');
+    return;
+  }
+  showMsg($('mark-msg'), 'PDF से प्लॉट निकाला जा रहा है… (face न बने तो ऐप ख़ुद gap जोड़कर बंद करेगा)', 'info');
+  await new Promise(r => setTimeout(r, 10));
+  let res;
+  if (!isDxf) {
+    // PRIMARY PATH: face extracted from the saved PDF's own lines at the
+    // tight zoom window; area from the PDF face. DXF plays no part here
+    // beyond the scale constant it verified (16" = 1 mile).
+    res = extractFaceFromPdf(kh);
+    if (res.ok) res.source = 'pdf-face';
+  } else {
+    // DXF-only sheet: DXF is for scale only — its blurred lines can drop
+    // points, so warn and still try, clearly flagged as DXF-sourced.
+    showMsg($('mark-msg'), '⚠️ यह DXF-only शीट है — DXF सिर्फ़ scale देखने के लिए है; धुंधली लाइनों से कुछ पॉइंट छूट सकते हैं। सही नाप के लिए इसी शीट का <b>PDF अपलोड</b> करें। फिर भी कोशिश की जा रही है…', 'info');
+    await new Promise(r => setTimeout(r, 10));
+    const W = 32, MR = 141;
+    const segs = windowSegments(label.pt[0], label.pt[1], W, MR);
+    res = extractPlot(segs, state.sheet.words, kh, {
+      window: W, maxRect: MR, coordSpace: 'pdfjs', pageHeight: state.sheet.pageH, inputSpace: state.sheet.kind,
+      axes: sheetAxes(),
+    });
+    if (res.ok) { res.source = 'dxf'; if (res.maxGapUnits) res.maxGapFt = res.maxGapUnits * FT_PER_MM; }
+  }
+  if (!res.ok) {
+    state.plot = null; state.division = null;
+    $('plot-result').classList.add('hidden');
+    $('divide-card').classList.add('hidden');
+    $('report-card').classList.add('hidden');
+    draw();
+    if (res.error === 'LABEL_NOT_FOUND') {
+      showMsg($('mark-msg'), `खेसरा <b>${esc(kh)}</b> का लेबल नहीं मिला।`, 'err');
+    } else {
+      showMsg($('mark-msg'),
+        `<b>Face नहीं बनी — गलत प्लॉट नहीं दिखाया जा रहा।</b><br>
+         ऐप ने ख़ुद face बंद करने की पूरी कोशिश की — wide snap और 30 pt (≈137 ft) तक के खुले gap पर सीधी bridge लाइनें डालकर (auto-close) — फिर भी face नहीं बनी। यह प्लॉट दोहरी-खिंची बाउंड्री वाला लगता है (जैसे 1903/1904), जहाँ bridge से भी सही face नहीं बनती।<br>
+         आख़िरी रास्ता <b>Manual trace</b> है — नीचे ✏️ Manual trace दबाकर हाथ से बाउंड्री खींचें।` +
+        (label.abbreviated ? `<br>नोट: लेबल छोटा लिखा है ('${esc(label.text)}' = ${esc(kh)}) — वही जगह इस्तेमाल हुई है।` : ''), 'err');
+    }
+    return;
+  }
+  state.plot = { khesra: kh, polygon: res.polygon, areaSqft: res.areaSqft, sidesFt: res.sidesFt, axes: res.axes, source: res.source || 'face', label,
+                 autoClosed: !!res.autoClosed, bridges: (res.bridges && res.bridges.length) ? res.bridges : null };
+  state.division = null;
+  res.khesra = kh;
+  showPlotResult(res, label);
+  if (!isDxf && res.polygonPdf) zoomToFace(res.polygonPdf); // tight zoom level: plot ~2/3 of frame
+  draw();
+}
+function showPlotResult(res, label) {
+  const a = fmtArea(res.areaSqft);
+  $('r-area-sqft').textContent = res.areaSqft.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  $('r-area-dismil').textContent = a.dismil.toFixed(2);
+  $('r-area-katha').textContent = a.kathaStr;
+  $('r-src').textContent = res.autoClosed
+    ? (res.source === 'dxf' ? 'DXF face — auto-close' : 'PDF face — auto-close') +
+      (res.bridges && res.bridges.length ? ' (' + res.bridges.length + ' bridge)' : ' (wide snap)')
+    : res.source === 'trace' ? 'Manual trace'
+    : res.source === 'report' ? 'बँटवारा शीट (हिस्सा)'
+    : res.source === 'pdf-face' ? 'PDF face (snap ' + (res.snapTol || 1) + ')'
+    : res.source === 'dxf' ? 'DXF face — सिर्फ़ अंदाज़ा, PDF से जाँचें'
+    : 'Auto face (snap ' + (res.snapTol || 1) + ')';
+  const s = res.sidesFt;
+  $('r-edges').innerHTML = s ? ['north|उत्तर', 'east|पूरब', 'south|दक्षिण', 'west|पश्चिम'].map(e => { const [k, hi] = e.split('|');
+    return `<tr><td>${hi}</td><td>${fmtFt(s[k])}</td><td>${(s[k] / FT_PER_KADI).toFixed(1)}</td></tr>`; }).join('') : '';
+  $('r-note').textContent = (label && label.abbreviated ? `लेबल छोटा लिखा है ('${label.text}' = ${res.khesra || ''}) — पड़ोसी प्लॉटों से पूरा नंबर पहचाना गया। ` : '') +
+    (res.source === 'pdf-face'
+      ? `Face PDF की असली लाइनों से निकली है (zoom window ±${res.windowUsed ? res.windowUsed[0] : FACE_WIN_X} × ±${res.windowUsed ? res.windowUsed[1] : FACE_WIN_Y} pt) — DXF से नाप नहीं हुई; DXF सिर्फ़ scale जाँच के लिए है (16″ = 1 mile, 1 pt = 4.58 ft)। `
+      : '') +
+    (res.autoClosed
+      ? (res.bridges && res.bridges.length
+          ? `⚠️ Face अपने-आप बंद नहीं हो रही थी, इसलिए ऐप ने ख़ुद बंद की (auto-close): ${res.bridges.length} खुले gap सीधी लाइन से जोड़े, सबसे बड़ा gap ${res.maxGapFt ? res.maxGapFt.toFixed(1) : '—'} ft। ये bridge लाइनें मैप पर नारंगी dashed दिख रही हैं — रकबा इस्तेमाल करने से पहले हर bridge को असली बाउंड्री से मिलान करके जाँच लें। `
+          : `⚠️ Face अपने-आप बंद नहीं हो रही थी, इसलिए ऐप ने ख़ुद बंद की (auto-close): पास-पास छूटे कोने wide snap से जोड़े गए। रकबा इस्तेमाल करने से पहले बाउंड्री मैप से मिलान करके जाँच लें। `)
+      : '') +
+    'नाप बाउंड्री की बीच-रेखा (centreline) से है।';
+  $('plot-result').classList.remove('hidden');
+  $('divide-card').classList.remove('hidden');
+  $('report-card').classList.remove('hidden');
+  buildPartyInputs(2);
+  showMsg($('mark-msg'), '', '');
+  // Chauhaddi auto-fill: plot tayyar hote hi map se chaaron taraf ke
+  // padosi khesra padhkar report ke chauhaddi fields bhar do (async —
+  // result render hone ke baad chalta hai, purani run token se cancel).
+  setTimeout(() => { autoFillChauhaddi(); }, 30);
+}
+
+/* ---------- all plots: dismil of every plot on the sheet ----------
+   User order (2026-11-25): "pdf upload hote hi ab sabhi plot ka desmil
+   likh do, and pdf generate karke download option dedo" — as soon as a
+   PDF is uploaded, the app measures EVERY plot on the sheet and lists
+   each khesra with its dismil; the same list downloads as a PDF.
+   Candidates are the printed numeric labels: full khesra numbers
+   (>= 3 digits, or n/m sub-plot form) at every occurrence, plus 1-2
+   digit abbreviated labels whose full number is inferred from the
+   neighbouring plots (same rule as findLabel) and verified to resolve
+   back to that exact label. Faces are de-duplicated by centroid+area,
+   so a stray number printed inside a plot never double-lists it.
+   Plots whose face cannot close are listed honestly as failed —
+   never with a made-up area. */
+function collectPlotLabels(words) {
+  const out = [];
+  const fullTexts = new Set();
+  const suffixWords = [];
+  for (const w of words) {
+    const t = String(w[4]);
+    if (/^\d{3,}$/.test(t) || /^\d+\/\d+$/.test(t)) {
+      out.push({ khesra: t, pt: [(w[0] + w[2]) / 2, (w[1] + w[3]) / 2], text: t, inferred: false });
+      fullTexts.add(t);
+    } else if (/^\d{1,2}$/.test(t)) {
+      suffixWords.push(w);
+    }
+  }
+  for (const w of suffixWords) {
+    const s = String(w[4]), L = s.length, sv = parseInt(s, 10);
+    const cx = (w[0] + w[2]) / 2, cy = (w[1] + w[3]) / 2;
+    // GENUINE-SMALL-NUMBER GUARD (listAllKhesra se synced): 1-2 digit
+    // word tabhi abbreviation hai jab sheet ki local numbering badi ho.
+    // Agar is chhote number ke ±15 ke andar ka koi FULL (3+ digit) label
+    // 120 pt ke andar chhapa hai, to yeh word WAHI chhota khesra hai
+    // (jaise 98/100/101 wali sheet par plot 99) — use usi number se
+    // list karo, suffix se pura karke nahi. Saboot ke liye sirf FULL
+    // label ginete hain: padosi 1-2 digit words khud abbreviations
+    // hote hain ('70' Sheet 3 par '69' ke paas baitha hai — use ginne
+    // se '69' galat khesra 69 ban jata, jabki woh 1469 hai). Bina is
+    // guard ke genuine 99 ya to list se gayab hota tha ya 1499/1099
+    // ban jata tha; Sheet 3 par isse kuch nahi badalta (wahan ke saare
+    // chhote words abbreviations hi hain).
+    let smallNear = false;
+    for (const w2 of words) {
+      const t2 = String(w2[4]);
+      if (!/^\d{3,}$/.test(t2)) continue;
+      if (Math.abs(parseInt(t2, 10) - sv) > 15) continue;
+      const ox = (w2[0] + w2[2]) / 2, oy = (w2[1] + w2[3]) / 2;
+      if (Math.hypot(ox - cx, oy - cy) < 120) { smallNear = true; break; }
+    }
+    if (smallNear) { out.push({ khesra: s, pt: [cx, cy], text: s, inferred: false }); continue; }
+    const candSet = new Set();
+    for (const w2 of words) {
+      const t2 = String(w2[4]);
+      if (!/^\d{3,}$/.test(t2)) continue;
+      const ox = (w2[0] + w2[2]) / 2, oy = (w2[1] + w2[3]) / 2;
+      if (Math.hypot(ox - cx, oy - cy) > 120) continue;
+      const N = parseInt(t2, 10);
+      const cand = (N - (N % Math.pow(10, L))) + sv;
+      if (cand > sv && String(cand).endsWith(s)) candSet.add(cand);
+    }
+    const valid = [];
+    for (const cand of candSet) {
+      if (fullTexts.has(String(cand))) continue; // full number printed elsewhere — ambiguous
+      const lab = findLabel(words, String(cand), { unitScale: 1 });
+      if (!lab || !lab.abbreviated || Math.hypot(lab.pt[0] - cx, lab.pt[1] - cy) >= 3) continue;
+      // The completed number must also fit the LOCAL numbering: a printed
+      // plot within 60 pt numbered within ±10 of it (the same test
+      // findLabel uses). Without this, a far-away prefix (e.g. a 20xx
+      // plot) would spawn a bogus second candidate and kill the match.
+      let close = 0;
+      for (const w3 of words) {
+        const t3 = String(w3[4]);
+        if (!/^\d{3,}$/.test(t3)) continue;
+        if (Math.abs(parseInt(t3, 10) - cand) > 10) continue;
+        const ox = (w3[0] + w3[2]) / 2, oy = (w3[1] + w3[3]) / 2;
+        if (Math.hypot(ox - cx, oy - cy) < 60) close++;
+      }
+      if (close >= 1) valid.push(cand);
+    }
+    if (valid.length === 1) out.push({ khesra: String(valid[0]), pt: [cx, cy], text: s, inferred: true });
+  }
+  out.sort((a, b) => (parseInt(a.khesra, 10) - parseInt(b.khesra, 10)) || (a.pt[0] - b.pt[0]) || (a.pt[1] - b.pt[1]));
+  return out;
+}
+function renderAllPlotsTable(rows) {
+  const body = $('allplots-body');
+  if (!rows.length) { body.innerHTML = ''; return; }
+  let html = '<table class="compact"><tr><th>खेसरा</th><th>डिसमील</th><th>वर्ग फीट</th><th>स्थिति</th></tr>';
+  for (const r of rows) {
+    const khCell = `<b>${esc(r.khesra)}</b>${r.inferred ? '*' : ''}`;
+    if (r.ok) {
+      html += `<tr class="prow" data-kh="${esc(r.khesra)}"><td>${khCell}</td><td><b>${(r.areaSqft / SQFT_PER_DISMIL).toFixed(2)}</b></td><td>${Math.round(r.areaSqft).toLocaleString('en-IN')}</td><td>${r.autoClosed ? '⚠ auto-close' : '✓ ठीक'}</td></tr>`;
+    } else {
+      html += `<tr><td>${khCell}</td><td>—</td><td>—</td><td>✗ face नहीं बनी</td></tr>`;
+    }
+  }
+  html += '</table>';
+  if (rows.some(r => r.inferred)) html += '<p class="mut" style="margin-top:6px">* खेसरा नंबर शीट पर छोटा लिखा था — पड़ोसी प्लॉटों से पूरा किया गया।</p>';
+  html += '<p class="mut" style="margin-top:4px">जिस प्लॉट का रकबा निकला है, उसकी पंक्ति पर टैप करें — वह प्लॉट मैप पर खुल जाएगा।</p>';
+  body.innerHTML = html;
+}
+let allPlotsRunning = false;
+async function runAllPlots() {
+  if (!state.sheet || state.sheet.kind !== 'pdf' || allPlotsRunning) return;
+  allPlotsRunning = true;
+  const sheetRef = state.sheet;
+  const sum = $('allplots-summary');
+  const runBtn = $('btn-allplots-run'), pdfBtn = $('btn-allplots-pdf');
+  runBtn.disabled = true; pdfBtn.disabled = true;
+  const cands = collectPlotLabels(sheetRef.words);
+  sum.textContent = `शीट पर ${cands.length} प्लॉट लेबल मिले — हर प्लॉट का रकबा (डिसमील) निकाला जा रहा है…`;
+  const rows = [];
+  const seenFaces = new Set();
+  let done = 0;
+  for (const c of cands) {
+    if (state.sheet !== sheetRef) { allPlotsRunning = false; return; } // user left the sheet
+    const res = extractFaceAtPoint(c.pt[0], c.pt[1], { pt: c.pt, text: c.text, abbreviated: c.inferred });
+    done++;
+    if (res.ok) {
+      const cen = centroid(res.polygon);
+      const key = Math.round(cen[0]) + ',' + Math.round(cen[1]) + ',' + Math.round(res.areaSqft);
+      if (!seenFaces.has(key)) {
+        seenFaces.add(key);
+        rows.push({ khesra: c.khesra, ok: true, areaSqft: res.areaSqft, autoClosed: !!res.autoClosed, inferred: c.inferred });
+      }
+    } else {
+      rows.push({ khesra: c.khesra, ok: false, inferred: c.inferred });
+    }
+    if (done % 4 === 0 || done === cands.length) {
+      sum.textContent = `रकबा निकाला जा रहा है… ${done}/${cands.length} प्लॉट`;
+      renderAllPlotsTable(rows);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  state.allPlots = rows;
+  // Save the scan on the sheet record — the next open shows this list
+  // instantly instead of re-measuring ~900 plots (lag fix 2026-12-01).
+  sheetRef.allPlots = rows;
+  idbPut(sheetRef).catch(console.error);
+  const okRows = rows.filter(r => r.ok);
+  const totDismil = okRows.reduce((s, r) => s + r.areaSqft, 0) / SQFT_PER_DISMIL;
+  sum.innerHTML = `कुल <b>${rows.length}</b> प्लॉट मिले — <b>${okRows.length}</b> का रकबा निकला` +
+    (rows.length - okRows.length ? `, <b>${rows.length - okRows.length}</b> की face नहीं बनी (सूची में साफ़ लिखा है)` : '') +
+    `। कुल रकबा: <b>${totDismil.toFixed(2)} डिसमील</b>। नीचे से पूरी सूची की <b>PDF डाउनलोड</b> करें।`;
+  renderAllPlotsTable(rows);
+  pdfBtn.disabled = !okRows.length;
+  runBtn.disabled = false;
+  allPlotsRunning = false;
+}
+
+/* ---------- all-plots PDF download ----------
+   A real PDF file, built in the browser (no library, works offline).
+   Helvetica only, so the PDF text is English; all numbers are exact.
+   The on-screen list above stays in Hindi. */
+function pdfEsc(s) {
+  return String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '?')
+    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+function kathaEn(sqft) {
+  const katha = sqft / SQFT_PER_KATHA;
+  const k = Math.floor(katha);
+  const dhur = (katha - k) * 20;
+  const d = Math.floor(dhur);
+  const kanwa = (dhur - d) * 20;
+  return k + ' Katha ' + d + ' Dhur ' + kanwa.toFixed(1) + ' Kanwa';
+}
+function assemblePdf(pageContents) {
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  const kids = pageContents.map((_, i) => (5 + i * 2) + ' 0 R').join(' ');
+  objs[2] = '<< /Type /Pages /Kids [' + kids + '] /Count ' + pageContents.length + ' >>';
+  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  pageContents.forEach((content, i) => {
+    objs[5 + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>';
+    objs[6 + i * 2] = { stream: content };
+  });
+  let out = '%PDF-1.4\n';
+  const offsets = [];
+  for (let n = 1; n < objs.length; n++) {
+    if (!objs[n]) continue;
+    offsets[n] = out.length;
+    if (typeof objs[n] === 'object') {
+      out += n + ' 0 obj\n<< /Length ' + objs[n].stream.length + ' >>\nstream\n' + objs[n].stream + '\nendstream\nendobj\n';
+    } else {
+      out += n + ' 0 obj\n' + objs[n] + '\nendobj\n';
+    }
+  }
+  const xrefPos = out.length;
+  out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
+  for (let n = 1; n < objs.length; n++) out += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+  out += 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+  return new Blob([out], { type: 'application/pdf' });
+}
+function downloadAllPlotsPdf() {
+  if (!state.allPlots || !state.allPlots.length) { setStatus('पहले “सभी प्लॉट नापें” दबाएँ, फिर PDF डाउनलोड करें।'); return; }
+  if (!state.sheet) return;
+  const rows = state.allPlots;
+  const okRows = rows.filter(r => r.ok);
+  const totSqft = okRows.reduce((s, r) => s + r.areaSqft, 0);
+  const PW = 595.28, PH = 841.89, ML = 40, MR = 555.28;
+  const today = new Date();
+  const dateStr = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + today.getFullYear();
+  const pages = [];
+  let ops = [];
+  let y = PH - 48;
+  const T = (x, yy, str, font, size) => ops.push('BT /' + font + ' ' + size + ' Tf 1 0 0 1 ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ' Tm (' + pdfEsc(str) + ') Tj ET');
+  const TR = (xR, yy, str, font, size) => T(xR - String(str).length * size * 0.556, yy, str, font, size);
+  const TC = (yy, str, font, size) => T((PW - String(str).length * size * 0.52) / 2, yy, str, font, size);
+  const HLine = yy => ops.push('0.6 w ' + ML + ' ' + yy.toFixed(1) + ' m ' + MR + ' ' + yy.toFixed(1) + ' l S');
+  const colSno = ML + 4, colKh = 80, colDisR = 250, colSqR = 356, colKatha = 366, colStatus = 484;
+  const tableHeader = () => {
+    ops.push('0.88 g ' + ML + ' ' + (y - 4).toFixed(1) + ' ' + (MR - ML).toFixed(1) + ' 17 re f 0 g');
+    T(colSno, y, 'S.No', 'F2', 10);
+    T(colKh, y, 'Khesra No', 'F2', 10);
+    TR(colDisR, y, 'Area (Dismil)', 'F2', 10);
+    TR(colSqR, y, 'Area (sq ft)', 'F2', 10);
+    T(colKatha, y, 'Katha-Dhur', 'F2', 10);
+    T(colStatus, y, 'Status', 'F2', 10);
+    y -= 19;
+  };
+  const newPage = cont => {
+    pages.push(ops.join('\n'));
+    ops = []; y = PH - 48;
+    if (cont) { TC(y, 'All Plots Rakba List (continued)', 'F2', 12); y -= 22; tableHeader(); }
+  };
+  TC(y, 'Land Report - All Plots Rakba List', 'F2', 17); y -= 22;
+  TC(y, 'Mauza: ' + state.sheet.mauza + '    Sheet No: ' + state.sheet.sheet +
+        '    Thana: ' + $('rep-thana').value + '    Anchal: ' + $('rep-anchal').value +
+        '    District: ' + $('rep-district').value, 'F1', 10.5); y -= 15;
+  TC(y, 'Date: ' + dateStr + '    Plots listed: ' + rows.length + '    Measured: ' + okRows.length +
+        '    Total area: ' + (totSqft / SQFT_PER_DISMIL).toFixed(2) + ' Dismil', 'F1', 10.5); y -= 14;
+  TC(y, 'Measured from the cadastral map PDF (scale 16 inch = 1 mile). 1 Dismil = 435.6 sq ft; 1 Katha = 1487.8125 sq ft.', 'F1', 9); y -= 12;
+  tableHeader();
+  rows.forEach((r, i) => {
+    if (y < 64) newPage(true);
+    T(colSno, y, String(i + 1), 'F1', 10);
+    T(colKh, y, r.khesra + (r.inferred ? '*' : ''), 'F1', 10);
+    if (r.ok) {
+      TR(colDisR, y, (r.areaSqft / SQFT_PER_DISMIL).toFixed(2), 'F1', 10);
+      TR(colSqR, y, Math.round(r.areaSqft).toLocaleString('en-IN'), 'F1', 10);
+      T(colKatha, y, kathaEn(r.areaSqft), 'F1', 9.5);
+      T(colStatus, y, r.autoClosed ? 'Auto-closed' : 'OK', 'F1', 10);
+    } else {
+      T(colKatha, y, '-', 'F1', 10);
+      T(colStatus, y, 'Face not found', 'F1', 10);
+    }
+    HLine(y - 4);
+    y -= 15;
+  });
+  y -= 8;
+  if (y < 110) newPage(false);
+  T(ML, y, 'Total measured area (' + okRows.length + ' plots): ' + (totSqft / SQFT_PER_DISMIL).toFixed(2) +
+     ' Dismil = ' + Math.round(totSqft).toLocaleString('en-IN') + ' sq ft = ' + kathaEn(totSqft), 'F2', 10.5); y -= 18;
+  T(ML, y, '* Khesra number completed from neighbouring plots - on the sheet it is printed abbreviated.', 'F1', 8.5); y -= 12;
+  T(ML, y, 'Auto-closed: the boundary lines had small gaps; the app joined them with straight lines - verify that plot on the map before use.', 'F1', 8.5); y -= 12;
+  T(ML, y, 'Face not found: the plot could not be closed from the map lines - measure it with Manual trace. Field verification is separate. No seal.', 'F1', 8.5);
+  pages.push(ops.join('\n'));
+  const total = pages.length;
+  const footed = pages.map((c, i) => c +
+    '\nBT /F1 8 Tf 1 0 0 1 ' + ML + ' 30 Tm (' + pdfEsc('Land Measure - ' + state.sheet.mauza + ' Sheet ' + state.sheet.sheet) + ') Tj ET' +
+    '\nBT /F1 8 Tf 1 0 0 1 ' + ((PW - ('Page ' + (i + 1) + ' of ' + total).length * 8 * 0.52) / 2).toFixed(1) + ' 30 Tm (Page ' + (i + 1) + ' of ' + total + ') Tj ET');
+  downloadBlob(assemblePdf(footed), state.sheet.mauza + '-sheet' + state.sheet.sheet + '-all-plots.pdf');
+}
+
+/* ---------- manual trace ---------- */
+function traceLive() {
+  const pts = state.tracePts;
+  let areaTxt = '—';
+  if (pts.length >= 3) {
+    const dxf = traceToDxf();
+    areaTxt = (polyArea(dxf) * FT_PER_MM * FT_PER_MM).toLocaleString('en-IN', { maximumFractionDigits: 0 }) + ' sq ft';
+  }
+  $('trace-live').textContent = `पॉइंट: ${pts.length} • रकबा: ${areaTxt}`;
+}
+function traceToDxf() {
+  return state.tracePts.map(p => (state.sheet.kind === 'dxf' || state.sheet.kind === 'report') ? [p[0], p[1]] : jsPointToDxf(p[0], p[1], state.sheet.pageH));
+}
+function sheetAxes() {
+  // Report sheets carry the original sheet's axes in the payload.
+  if (state.sheet && state.sheet.kind === 'report' && state.sheet.report.axes) return state.sheet.report.axes;
+  // DXF sheets: the file is already DXF mm with north +y, east +x.
+  if (state.sheet && state.sheet.kind === 'dxf') return { north: [0, 1], east: [1, 0] };
+  // PDF sheets: plot polygons live in DXF mm space, so the DISPLAY
+  // rotation's pdf.js axes are mapped through pdfToDxf's swap+flip
+  // (dxfAxes). Sheet 3 (270°) gives north +y / east +x — the old
+  // behaviour; Sheet 2 (0°) gives north -x / east +y. The old code
+  // returned the 270° axes for every PDF sheet, so on Sheet 2 every
+  // side label, divider and chauhaddi came out rotated 90°
+  // (bug 2026-12-01: "wrong chauhaddi after dividing").
+  if (state.sheet && state.sheet.kind === 'pdf') return dxfAxes(state.rotation ?? 270);
+  return { north: [0, 1], east: [1, 0] };
+}
+function finishTrace() {
+  if (state.tracePts.length < 3) { showMsg($('mark-msg'), 'कम से कम 3 पॉइंट चाहिए।', 'err'); return; }
+  const tf = state.sheet.kind === 'report' ? state.ftPerUnit : FT_PER_MM;
+  const dxfPoly = traceToDxf();
+  const areaSqft = polyArea(dxfPoly) * tf * tf;
+  const axes = sheetAxes();
+  const sides = sideLengths(dxfPoly, axes.north, axes.east);
+  const sidesFt = sides ? {
+    north: sides.north * tf, east: sides.east * tf,
+    south: sides.south * tf, west: sides.west * tf } : null;
+  const kh = $('in-khesra').value.trim() || 'trace';
+  state.plot = { khesra: kh, polygon: dxfPoly, areaSqft, sidesFt, axes, source: 'trace', label: null };
+  state.division = null;
+  // save the trace with the sheet so it survives reload
+  state.sheet.traces = state.sheet.traces || {};
+  state.sheet.traces[kh] = { polygon: dxfPoly, areaSqft, savedAt: Date.now() };
+  idbPut(state.sheet).catch(console.error);
+  showPlotResult({ areaSqft, sidesFt, source: 'trace' }, null);
+  state.traceMode = false;
+  $('trace-card').style.display = 'none';
+  $('map-hint').textContent = state.clickSelect ? 'Plot par tap karein = rakba • khinchkar ghumayein • do ungli se zoom' : 'खींचकर घुमाएँ • दो उँगली से zoom';
+  draw();
+}
+
+/* ---------- divide ---------- */
+function doDivide() {
+  if (!state.plot) { showMsg($('mark-msg'), 'पहले प्लॉट दिखाएँ (Mark) या trace करें।', 'err'); return; }
+  const n = parseInt($('in-parts').value, 10);
+  const dir = $('in-dir').value;
+  const first = parseFloat($('in-first').value);
+  let targets = n;
+  if (!isNaN(first) && first > 0 && n === 2) {
+    if (first >= state.plot.areaSqft / SQFT_PER_DISMIL) {
+      $('divide-result').innerHTML = '<div class="alert err">पहला हिस्सा पूरे प्लॉट से बड़ा नहीं हो सकता।</div>';
+      return;
+    }
+    targets = [first];
+  }
+  // Report-sheet parts live in the payload's own space (unit =
+  // state.ftPerUnit); every other sheet's plot polygon is DXF mm.
+  const divFt = state.sheet.kind === 'report' ? state.ftPerUnit : FT_PER_MM;
+  const axes = state.plot.axes || sheetAxes();
+  const res = dir === 'vertical'
+    ? divideVertical(state.plot.polygon, targets, divFt, axes.north, axes.east)
+    : divideHorizontal(state.plot.polygon, targets, divFt, axes.north, axes.east);
+  if (res.error) { $('divide-result').innerHTML = `<div class="alert err">${esc(res.error)}</div>`; return; }
+  state.division = { ...res, direction: dir, nParts: n };
+  const sides = sideLengths(state.plot.polygon, axes.north, axes.east);
+  let html = '<table style="margin-top:10px"><tr><th>#</th><th>रकबा</th><th>उत्तर</th><th>पूरब</th><th>दक्षिण</th><th>पश्चिम</th></tr>';
+  res.parts.forEach((p, i) => {
+    const s = p.sidesFt || {};
+    html += `<tr><td>${i + 1}</td><td><b>${p.dismil.toFixed(2)}</b> dismil<br><span class="mut">${p.areaSqft.toLocaleString('en-IN', { maximumFractionDigits: 0 })} sq ft • ${p.kathaStr}</span></td>` +
+      ['north', 'east', 'south', 'west'].map(k => `<td>${s[k] != null ? fmtFt(s[k]) + '<br><span class="mut">' + (s[k] / FT_PER_KADI).toFixed(1) + ' कड़ी</span>' : '—'}</td>`).join('') + '</tr>';
+  });
+  html += '</table>';
+  res.dividers.forEach((d, i) => {
+    let extra = '';
+    if (dir === 'vertical' && sides) {
+      // divider endpoints: p1 = south end, p2 = north end (sorted by y)
+      const nArc = arcAtPoint(sides.chains.north, d.p2) * divFt;
+      const sArc = arcAtPoint(sides.chains.south, d.p1) * divFt;
+      extra = ` — उत्तर कोने से ${fmtFtKadi(nArc)}, दक्षिण कोने से ${fmtFtKadi(sArc)}`;
+    } else if (dir === 'horizontal') {
+      extra = ` — उत्तर कोनों से ${fmtFtKadi(d.s * divFt)} (दोनों तरफ बराबर)`;
+    }
+    html += `<p class="mut" style="margin:6px 0 0">रेखा ${i + 1}: <b>${fmtFtKadi(d.lenFt)}</b>${extra}</p>`;
+  });
+  html += `<p class="mut" style="margin-top:8px">कुल: ${(state.plot.areaSqft / SQFT_PER_DISMIL).toFixed(2)} dismil • हर हिस्से की 4 भुजाएँ ऊपर हैं (फीट + कड़ी)।</p>`;
+  $('divide-result').innerHTML = html;
+  buildPartyInputs(n);
+  draw();
+}
+function buildPartyInputs(n) {
+  const el = $('rep-parties');
+  el.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.innerHTML = `<label>हिस्सेदार ${i + 1} (Part ${i + 1})</label><input data-party="${i}" placeholder="जैसे हरिहर यादव">`;
+    el.appendChild(d);
+  }
+}
+
+/* ---------- report ---------- */
+function svgMap() {
+  const ftU = state.sheet && state.sheet.kind === 'report' ? state.ftPerUnit : FT_PER_MM;
+  const polys = state.division ? state.division.parts.map(p => p.polygon) : [state.plot.polygon];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const poly of polys) for (const p of poly) {
+    minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+    minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+  }
+  const padX = (maxX - minX) * 0.18 + 1, padY = (maxY - minY) * 0.18 + 1;
+  minX -= padX; maxX += padX; minY -= padY; maxY += padY;
+  const W = 560, k = W / (maxX - minX), H = (maxY - minY) * k;
+  const X = x => (x - minX) * k, Y = y => (maxY - y) * k;
+  const pts = poly => poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  let s = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">`;
+  polys.forEach((poly, i) => {
+    s += `<polygon points="${pts(poly)}" fill="${PARTY_COLORS[i % PARTY_COLORS.length]}33" stroke="#14204e" stroke-width="2"/>`;
+  });
+  // dividers
+  if (state.division) for (const d of state.division.dividers) {
+    s += `<line x1="${X(d.p1[0])}" y1="${Y(d.p1[1])}" x2="${X(d.p2[0])}" y2="${Y(d.p2[1])}" stroke="#dc2626" stroke-width="2.5"/>`;
+    const mx = (X(d.p1[0]) + X(d.p2[0])) / 2, my = (Y(d.p1[1]) + Y(d.p2[1])) / 2;
+    const ang = Math.atan2(Y(d.p2[1]) - Y(d.p1[1]), X(d.p2[0]) - X(d.p1[0])) * 180 / Math.PI;
+    s += `<text x="${mx + 10}" y="${my}" font-size="12" transform="rotate(${ang.toFixed(1)} ${mx + 10} ${my})">${fmtFtKadi(d.lenFt)}</text>`;
+  }
+  // part numbers + areas + side labels
+  polys.forEach((poly, i) => {
+    const c = centroid(poly);
+    const part = state.division ? state.division.parts[i] : null;
+    const areaTxt = part ? part.dismil.toFixed(2) + ' dismil' : (state.plot.areaSqft / SQFT_PER_DISMIL).toFixed(2) + ' dismil';
+    s += `<text x="${X(c[0])}" y="${Y(c[1]) - 4}" font-size="22" font-weight="bold" text-anchor="middle">${i + 1}</text>`;
+    s += `<text x="${X(c[0])}" y="${Y(c[1]) + 14}" font-size="12" text-anchor="middle">${areaTxt}</text>`;
+    const axes = state.plot.axes || sheetAxes();
+    const sl = sideLengths(poly, axes.north, axes.east);
+    if (sl) {
+      const labels = [
+        ['north', sl.chains.north, 0, -10, 0],
+        ['south', sl.chains.south, 0, 16, 0],
+        ['east', sl.chains.east, 10, 0, -90],
+        ['west', sl.chains.west, -10, 0, -90],
+      ];
+      for (const [name, chain, dx, dy, rot] of labels) {
+        const L = chainLen(chain) * ftU;
+        if (L < 8) continue;
+        const mid = pointAtArc(chain, chainLen(chain) / 2);
+        const x = X(mid[0]) + dx, y = Y(mid[1]) + dy;
+        s += `<text x="${x}" y="${y}" font-size="11.5" text-anchor="middle" transform="rotate(${rot} ${x} ${y})">${fmtFt(L)}</text>`;
+      }
+    }
+  });
+  // north arrow
+  s += `<g><line x1="30" y1="${H - 24}" x2="30" y2="${H - 58}" stroke="#000" stroke-width="2"/>
+    <polygon points="30,${H - 66} 24,${H - 50} 36,${H - 50}" fill="#000"/>
+    <text x="30" y="${H - 70}" font-size="13" font-weight="bold" text-anchor="middle">N</text></g>`;
+  s += '</svg>';
+  return s;
+}
+function contextMapSvg() {
+  // Neighbouring lines are in the sheet's native coords, so convert the
+  // (DXF) plot polygon to native coords first for a consistent transform.
+  const poly = nativePoly(state.plot.polygon);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of poly) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+  const padX = (maxX - minX) * 0.9, padY = (maxY - minY) * 0.9;
+  const bx0 = minX - padX, bx1 = maxX + padX, by0 = minY - padY, by1 = maxY + padY;
+  const W = 420, k = W / (bx1 - bx0), H = (by1 - by0) * k;
+  const X = x => (x - bx0) * k, Y = y => (by1 - y) * k;
+  // neighbouring vector lines within the box
+  const f = state.sheet.segFlat;
+  let d = '';
+  let count = 0;
+  const step = f.length > 400000 ? 2 : 1;
+  for (let i = 0; i < f.length; i += 6 * step) {
+    const x1 = f[i], y1 = f[i + 1], x2 = f[i + 2], y2 = f[i + 3];
+    if (Math.max(x1, x2) < bx0 || Math.min(x1, x2) > bx1 || Math.max(y1, y2) < by0 || Math.min(y1, y2) > by1) continue;
+    d += `M${X(x1).toFixed(1)} ${Y(y1).toFixed(1)}L${X(x2).toFixed(1)} ${Y(y2).toFixed(1)}`;
+    if (++count > 30000) break;
+  }
+  const pts = poly.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">
+    <path d="${d}" stroke="#999" stroke-width="0.7" fill="none"/>
+    <polygon points="${pts}" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>
+    <text x="${W / 2}" y="16" font-size="13" text-anchor="middle">खेसरा ${esc(state.plot.khesra)} — आस-पास के प्लॉट</text></svg>`;
+}
+function doReport() {
+  if (!state.plot) { setStatus('पहले कोई प्लॉट नापें, फिर रिपोर्ट बनाएँ।'); return; }
+  const n = state.division ? state.division.parts.length : 1;
+  const parts = state.division ? state.division.parts : [{ ...fmtArea(state.plot.areaSqft), areaSqft: state.plot.areaSqft, sidesFt: state.plot.sidesFt }];
+  const total = fmtArea(state.plot.areaSqft);
+  const share = fmtArea(state.plot.areaSqft / n);
+  const parties = [...document.querySelectorAll('[data-party]')].map((el, i) => el.value.trim() || ('हिस्सेदार ' + (i + 1))).slice(0, n);
+  const khata = $('rep-khata').value.trim();
+  const khesra = state.plot.khesra;
+  const today = new Date();
+  const dateStr = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + today.getFullYear();
+  const rows = parties.map((name, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(khata)}</td><td>${esc(khesra)}</td><td>${share.kathaStr}</td>
+     <td>${esc(name)} <span style="display:inline-block;width:14px;height:14px;background:${PARTY_COLORS[i % PARTY_COLORS.length]};vertical-align:middle"></span></td></tr>`).join('');
+  // Batwara round-trip payload: when the report is divided, the parts
+  // travel inside the PDF as a hidden block (white-on-white text —
+  // invisible on paper, still in the PDF's text layer) AND are saved as
+  // a 'report' sheet. Uploading the PDF later reopens the parts as plots.
+  let reportPayload = null, embedHtml = '';
+  if (state.division) {
+    const axes = state.plot.axes || sheetAxes();
+    // Space shape: division polygons live in DXF mm space (plot
+    // polygons are DXF), so the payload unit is FT_PER_MM; on a
+    // report sheet the parts already live in the payload's own
+    // space, whose unit is state.ftPerUnit.
+    const payloadFt = state.sheet.kind === 'report' ? state.ftPerUnit : FT_PER_MM;
+    reportPayload = {
+      khesra, khata, mauza: state.sheet.mauza, sheet: state.sheet.sheet,
+      thana: $('rep-thana').value.trim(), anchal: $('rep-anchal').value.trim(),
+      district: $('rep-district').value.trim(), pin: $('rep-pin').value.trim(),
+      thanaNo: $('rep-thana-no').value.trim(),
+      ftPerUnit: payloadFt, axes: { north: axes.north, east: axes.east },
+      parts: state.division.parts.map((p, i) => ({
+        name: parties[i] || ('हिस्सा ' + (i + 1)),
+        polygon: p.polygon, areaSqft: p.areaSqft, sidesFt: p.sidesFt || null,
+      })),
+    };
+    embedHtml = `<div style="color:#ffffff;font-size:2px;line-height:2px">${encodeReportPayload(reportPayload).split('\n').join('<br>')}</div>`;
+  }
+  $('print-area').innerHTML = `<div class="rep">
+    <h1>Land Report</h1><div class="rule"></div>
+    <div class="hdr">
+      <div>Mauja : ${esc(state.sheet.mauza)}<br>Sheet No : ${esc(state.sheet.sheet)}<br>Thana No : ${esc($('rep-thana-no').value)}<br>Thana : ${esc($('rep-thana').value)}<br>Anchal : ${esc($('rep-anchal').value)}<br>District : ${esc($('rep-district').value)}<br>Pin : ${esc($('rep-pin').value)}</div>
+      <div><b>Khasra: ${esc(khesra)}</b><br><b>Khata: ${esc(khata)}</b><br><b>Rakba: ${total.dismil.toFixed(2)} Desmil</b><br><span style="font-size:12px;color:#444">According to Cadastral Map</span></div>
+      <div><b>Chauhaddi</b><br>North : ${esc($('rep-ch-n').value)}<br>South : ${esc($('rep-ch-s').value)}<br>East : ${esc($('rep-ch-e').value)}<br>West : ${esc($('rep-ch-w').value)}</div>
+    </div>
+    <table><tr><th>क्रमांक</th><th>खाता</th><th>खसरा</th><th>रकबा</th><th>Party Name</th></tr>${rows}</table>
+    <div class="mapbox">${svgMap()}</div>
+    <div class="totals">
+      Total Area = ${total.dismil.toFixed(2)} Desmil<br>
+      ${n > 1 ? `Each Share = ${total.dismil.toFixed(2)}/${n} = ${share.dismil.toFixed(2)} Desmil<br>
+      ${share.dismil.toFixed(2)} x 435.6 = ${share.sqft.toLocaleString('en-IN', { maximumFractionDigits: 1 })} sqft<br>
+      ${share.sqft.toLocaleString('en-IN', { maximumFractionDigits: 1 })}/1487.8125 = ${share.katha.toFixed(4)}<br>` : ''}
+      <b>${share.kathaStr}</b>
+    </div>
+    <div class="mapbox">${contextMapSvg()}<div style="text-align:center;font-size:14px;margin-top:4px">भूमि नक्शा</div></div>
+    <div class="decl"><b>स्व-घोषणा एवं सहमति</b><br>${DECL_TEXT}</div>
+    <div class="sigs">
+      <div class="sigbox"><b>हिस्सेदारों का हस्ताक्षर</b><br>${parties.map((nm, i) => `${i + 1}. ${esc(nm)} : ______________________`).join('<br>')}</div>
+      <div class="sigbox"><b>Surveyor / Amin</b><br>Signature : ______________________<br>Name : ${esc($('rep-surveyor').value)}<br>Mobile No : ${esc($('rep-mobile').value)}<br>Date : ${dateStr}</div>
+    </div>
+    <p class="note">नाप कैडेस्ट्रल मैप (PDF) से — माप रेखा बाउंड्री की बीच-रेखा (centreline) से। फील्ड सत्यापन अलग से करें। No seal.</p>
+    ${embedHtml}
+  </div>`;
+  // Divided report: save the parts as a 'report' sheet right away, so the
+  // 3 columns are in the sheets list (recent first) without any re-upload
+  // — and the PDF itself carries the same data for other phones.
+  if (state.division) {
+    idbPut(reportSheetRec(reportPayload, state.sheet.mauza, state.sheet.sheet)).catch(console.error);
+    refreshSheetList();
+    setStatus(`✓ रिपोर्ट बन रही है — ${n} हिस्से शीट की लिस्ट में भी सहेजे गए (बँटवारा शीट)।`, 'ok');
+  }
+  showReport();
+  // In the Android app, open the system print dialog right away (the
+  // on-screen report stays behind it for re-printing). In a browser the
+  // report view's Print button does the printing, as before.
+  if (window.Android && typeof window.Android.print === 'function') nativePrint();
+}
+// Show the generated report on screen (browser print does not work inside
+// the app frame). The report stays in #print-area, so printing this page
+// from the browser still yields the clean report alone.
+function showReport() {
+  const pa = $('print-area');
+  const tools = document.createElement('div');
+  tools.className = 'rep-tools';
+  const hint = document.createElement('span');
+  hint.className = 'mut';
+  hint.style.alignSelf = 'center';
+  hint.textContent = 'रिपोर्ट तैयार है — PDF के लिए Print बटन दबाएँ।';
+  const printBtn = document.createElement('button');
+  printBtn.className = 'sec';
+  printBtn.textContent = 'Print / PDF बनाएँ';
+  printBtn.onclick = () => nativePrint();
+  const close = document.createElement('button');
+  close.className = 'sec';
+  close.textContent = '✕ रिपोर्ट बंद करें';
+  close.onclick = () => { pa.classList.remove('show'); pa.innerHTML = ''; };
+  tools.appendChild(hint); tools.appendChild(printBtn); tools.appendChild(close);
+  pa.insertBefore(tools, pa.firstChild);
+  pa.classList.add('show');
+  pa.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function downloadDxf() {
+  if (!state.sheet) return;
+  // Report sheets: their coords are the original sheet's space, not a
+  // Sheet-3 DXF transform — DXF export would be wrong, so skip it.
+  if (state.sheet.kind === 'report') { setStatus('बँटवारा शीट का DXF नहीं बनता — हिस्से रिपोर्ट PDF में हैं।'); return; }
+  if (state.sheet.kind === 'dxf' && state.sheet.dxfText) {
+    downloadBlob(new Blob([state.sheet.dxfText], { type: 'application/dxf' }), `${state.sheet.mauza}-sheet${state.sheet.sheet}.dxf`);
+    return;
+  }
+  setStatus('DXF बनाया जा रहा है…');
+  await new Promise(r => setTimeout(r, 10));
+  const pls = chainSegments(state.sheet.segFlat);
+  const dxfPolys = pls.map(p => ({ pts: p.pts.map(q => pdfToDxf(q[0], state.sheet.pageH - q[1])), closed: p.closed }));
+  const texts = wordsToDxfTexts(state.sheet.words, state.sheet.pageH);
+  const dxf = vectorsToDxf(dxfPolys, texts);
+  downloadBlob(new Blob([dxf], { type: 'application/dxf' }), `${state.sheet.mauza}-sheet${state.sheet.sheet}.dxf`);
+  setStatus(`✓ DXF डाउनलोड हुआ — ${pls.length.toLocaleString('en-IN')} polylines, ${texts.length} texts।`, 'ok');
+}
+function downloadBlob(blob, name) {
+  // In the Android app (WebView), anchor-click blob downloads do nothing —
+  // route through the native bridge, which writes the file to Downloads.
+  if (saveFileBridge(blob, name)) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// Native bridge (Android app only): window.print() is a no-op in a bare
+// WebView, so printing goes through Android.print() (system print dialog,
+// "Save as PDF" included) and file saves through Android.saveFile().
+// In a browser both helpers fall back to the standard web behaviour.
+function nativePrint() {
+  if (window.Android && typeof window.Android.print === 'function') {
+    // Android WebView print: the print adapter measures the page with the
+    // CURRENT (screen) layout, where #print-area is display:none — so it
+    // wrote a blank page (bug 2026-12-01). Reveal the report in the live
+    // DOM first (body.printing), let layout settle, then print; restore
+    // the app UI after 5s — the print PDF is generated within ~1s of the
+    // bridge call, and the dialog covers the screen meanwhile.
+    document.body.classList.add('printing');
+    setTimeout(() => {
+      window.Android.print();
+      setTimeout(() => document.body.classList.remove('printing'), 5000);
+    }, 200);
+  } else {
+    window.print();
+  }
+}
+function saveFileBridge(blob, name, mime) {
+  if (window.Android && typeof window.Android.saveFile === 'function') {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const b64 = String(reader.result).split(',')[1];
+      window.Android.saveFile(b64, name, mime || blob.type || 'application/octet-stream');
+    };
+    reader.onerror = () => setStatus('फ़ाइल सहेज नहीं पाई — दोबारा कोशिश करें।');
+    reader.readAsDataURL(blob);
+    return true;
+  }
+  return false;
+}
+
+/* ---------- backup export / import ---------- */
+function b64encode(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+function b64decode(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function exportAll() {
+  const list = await idbAll();
+  if (!list.length) { setStatus('बैकअप के लिए कोई शीट नहीं है।', 'err'); return; }
+  setStatus('बैकअप तैयार हो रहा है…');
+  const sheets = list.map(s => ({
+    mauza: s.mauza, sheet: s.sheet, kind: s.kind, createdAt: s.createdAt,
+    pdfB64: s.pdf ? b64encode(s.pdf) : null, dxfText: s.dxfText || null,
+    traces: s.traces || {},
+  }));
+  const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), sheets })], { type: 'application/json' });
+  downloadBlob(blob, 'land-measure-backup.json');
+  setStatus(`✓ बैकअप डाउनलोड हुआ — ${sheets.length} शीटें।`, 'ok');
+}
+async function importBackup(file) {
+  setStatus('बैकअप पढ़ा जा रहा है…');
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.sheets || !data.sheets.length) { setStatus('बैकअप में कोई शीट नहीं मिली।', 'err'); return; }
+    const okPdf = await ensurePdfJs();
+    for (const s of data.sheets) {
+      setStatus(`ला रहे हैं: ${s.mauza} Sheet ${s.sheet}…`);
+      let parsed = null;
+      if (s.kind === 'pdf' && s.pdfB64 && okPdf) {
+        parsed = await parsePdf(b64decode(s.pdfB64), null);
+      } else if (s.dxfText) {
+        parsed = parseDxfText(s.dxfText);
+      }
+      if (!parsed) continue;
+      await idbPut({ id: s.mauza + '/' + s.sheet, mauza: s.mauza, sheet: s.sheet, createdAt: s.createdAt || Date.now(), traces: s.traces || {}, ...parsed });
+    }
+    setStatus(`✓ बैकअप से ${data.sheets.length} शीटें वापस लाई गईं।`, 'ok');
+    await refreshSheetList();
+  } catch (e) {
+    console.error(e);
+    setStatus('बैकअप पढ़ने में दिक्कत: ' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+/* ---------- pointer: pan / pinch / tap ---------- */
+(function initPointer() {
+  const pointers = new Map();
+  let downAt = 0, downPos = null, moved = 0, pinchD0 = 0, pinchZ0 = 1;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pointers.size === 1) { downAt = Date.now(); downPos = [e.offsetX, e.offsetY]; moved = 0; }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchD0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      pinchZ0 = state.zoom;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pointers.size === 1) {
+      const dx = e.offsetX - prev[0], dy = e.offsetY - prev[1];
+      moved += Math.abs(dx) + Math.abs(dy);
+      state.panX += dx; state.panY += dy;
+      scheduleDraw();
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinchD0 > 0) {
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const nz = Math.max(0.2, Math.min(12, pinchZ0 * d / pinchD0));
+        state.panX = mid[0] - (mid[0] - state.panX) * nz / state.zoom;
+        state.panY = mid[1] - (mid[1] - state.panY) * nz / state.zoom;
+        state.zoom = nz;
+        scheduleDraw();
+      }
+    }
+  });
+  const up = e => {
+    const wasTap = pointers.size === 1 && moved < 8 && Date.now() - downAt < 500;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) scheduleRegionRender(); // pan / pinch ended
+    if (wasTap && downPos) handleTap(downPos[0], downPos[1]);
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', e => pointers.delete(e.pointerId));
+})();
+function handleTap(sx, sy) {
+  if (!state.sheet) return;
+  const vx = (sx - state.panX) / state.zoom, vy = (sy - state.panY) / state.zoom;
+  const [nx, ny] = fromView(vx, vy);
+  if (state.traceMode) {
+    const snap = nearestEndpoint([nx, ny], nativeTol());
+    state.tracePts.push(snap || [nx, ny]);
+    traceLive(); draw();
+    return;
+  }
+  if (state.measureMode) {
+    state.measurePts.push([nx, ny]);
+    if (state.measurePts.length > 2) state.measurePts = [[nx, ny]];
+    $('map-hint').textContent = state.measurePts.length === 2
+      ? 'दूरी: ' + fmtFt(measureFt(state.measurePts[0], state.measurePts[1])) + ' (' + (measureFt(state.measurePts[0], state.measurePts[1]) / FT_PER_KADI).toFixed(1) + ' कड़ी) — फिर टैप करें तो नई माप'
+      : 'दूसरा पॉइंट टैप करें';
+    draw();
+    return;
+  }
+  // DEFAULT: click/tap on the map selects the plot under the finger
+  if (state.clickSelect) { selectPlotAtPoint(nx, ny); }
+}
+
+/* ---------- wiring ---------- */
+$('btn-open-default').onclick = async () => {
+  const list = await idbAll();
+  const rec = list.find(s => s.id === DEFAULT_MAUZA + '/' + DEFAULT_SHEET);
+  if (rec) { defaultAutoOpened = true; await openSheet(rec); }
+  else { $('in-mauza').value = DEFAULT_MAUZA; $('in-sheet').value = DEFAULT_SHEET; $('file-pdf').click(); }
+};
+$('btn-default-upload').onclick = () => { $('in-mauza').value = DEFAULT_MAUZA; $('in-sheet').value = DEFAULT_SHEET; $('file-pdf').click(); };
+$('btn-click-select').onclick = () => {
+  state.clickSelect = !state.clickSelect;
+  $('btn-click-select').textContent = state.clickSelect ? '👆 Click = Plot ON' : '👆 Click = Plot OFF';
+  $('btn-click-select').classList.toggle('on', state.clickSelect);
+  $('btn-click-select').classList.toggle('sec', !state.clickSelect);
+  $('mapwrap').classList.toggle('click-on', state.clickSelect);
+  $('map-hint').textContent = state.clickSelect ? 'Plot par tap karein = rakba • khinchkar ghumayein • do ungli se zoom' : 'Click-select band hai — sirf ghumana / zoom';
+  const t = $('tap-toast'); if (t) t.style.display = state.clickSelect ? 'block' : 'none';
+};
+$('btn-upload-pdf').onclick = () => $('file-pdf').click();
+$('btn-upload-dxf').onclick = () => $('file-dxf').click();
+$('file-pdf').onchange = e => { const f = e.target.files[0]; if (f) handlePdfFile(f); e.target.value = ''; };
+$('file-dxf').onchange = e => { const f = e.target.files[0]; if (f) handleDxfFile(f); e.target.value = ''; };
+$('btn-export').onclick = exportAll;
+$('btn-import').onclick = () => $('file-backup').click();
+$('file-backup').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
+$('btn-back').onclick = () => {
+  $('screen-sheet').classList.add('hidden');
+  $('screen-sheets').classList.remove('hidden');
+  state.sheet = null; state.plot = null; state.division = null;
+  refreshSheetList();
+};
+$('in-rotation').onchange = async e => {
+  state.rotation = parseInt(e.target.value, 10);
+  // Remember the rotation on this sheet, and recompute the measured
+  // plot + division under the new axes (side labels, divider arcs and
+  // chauhaddi all depend on them) instead of leaving stale data.
+  if (state.sheet) { state.sheet.rotation = state.rotation; idbPut(state.sheet).catch(console.error); }
+  if (state.sheet && state.sheet.kind === 'pdf' && state.pdfPage) { await renderBase(); fitView(); draw(); }
+  if (state.plot && state.plot.polygon) {
+    const axes = sheetAxes();
+    const sides = sideLengths(state.plot.polygon, axes.north, axes.east);
+    if (sides) {
+      state.plot.sides = sides; state.plot.axes = axes;
+      // PDF/DXF plot polygons are DXF mm (FT_PER_MM); only report-sheet
+      // parts live in the payload's own unit (state.ftPerUnit).
+      const tf = state.sheet.kind === 'report' ? state.ftPerUnit : FT_PER_MM;
+      state.plot.sidesFt = {
+        north: sides.north * tf, east: sides.east * tf,
+        south: sides.south * tf, west: sides.west * tf,
+      };
+      const savedParties = [...document.querySelectorAll('[data-party]')].map(el => el.value);
+      const restoreParties = () => [...document.querySelectorAll('[data-party]')].forEach((el, i) => { if (savedParties[i] != null) el.value = savedParties[i]; });
+      showPlotResult(state.plot, state.plot.label || null);
+      restoreParties();
+      if (state.division) { doDivide(); restoreParties(); }
+    }
+  }
+};
+$('btn-mark').onclick = markPlot;
+$('in-khesra').addEventListener('keydown', e => { if (e.key === 'Enter') markPlot(); });
+$('btn-trace').onclick = () => {
+  if (!state.sheet) return;
+  state.traceMode = !state.traceMode;
+  if (state.traceMode) state.measureMode = false;
+  state.tracePts = [];
+  $('trace-card').style.display = state.traceMode ? 'block' : 'none';
+  $('map-hint').textContent = state.traceMode ? 'प्लॉट की बाउंड्री पर टैप करें — पॉइंट जुड़ जाएँगे' : (state.clickSelect ? 'Plot par tap karein = rakba • khinchkar ghumayein • do ungli se zoom' : 'खींचकर घुमाएँ • दो उँगली से zoom');
+  traceLive(); draw();
+};
+$('btn-trace-undo').onclick = () => { state.tracePts.pop(); traceLive(); draw(); };
+$('btn-trace-clear').onclick = () => { state.tracePts = []; traceLive(); draw(); };
+$('btn-trace-done').onclick = finishTrace;
+$('btn-allplots-run').onclick = runAllPlots;
+$('btn-allplots-pdf').onclick = downloadAllPlotsPdf;
+$('allplots-body').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-kh]');
+  if (!tr) return;
+  $('in-khesra').value = tr.dataset.kh;
+  markPlot();
+  window.scrollTo(0, 0);
+});
+$('btn-chauhaddi').onclick = () => { autoFillChauhaddi(); };
+$('btn-divide').onclick = doDivide;
+$('btn-report').onclick = doReport;
+$('btn-dxf').onclick = downloadDxf;
+$('btn-zoom-in').onclick = () => { state.zoom = Math.min(12, state.zoom * 1.25); draw(); scheduleRegionRender(); };
+$('btn-zoom-out').onclick = () => { state.zoom = Math.max(0.2, state.zoom / 1.25); draw(); scheduleRegionRender(); };
+$('btn-fit').onclick = () => { fitView(); draw(); scheduleRegionRender(); };
+$('btn-measure').onclick = () => {
+  state.measureMode = !state.measureMode;
+  state.measurePts = [];
+  state.traceMode = false; $('trace-card').style.display = 'none';
+  $('map-hint').textContent = state.measureMode ? 'दो पॉइंट टैप करें — दूरी दिखेगी (दहला जाँच: 660 फीट)' : (state.clickSelect ? 'Plot par tap karein = rakba • khinchkar ghumayein • do ungli se zoom' : 'खींचकर घुमाएँ • दो उँगली से zoom');
+  $('btn-measure').textContent = state.measureMode ? '📏 माप बंद करें' : '📏 Measure';
+  draw();
+};
+window.addEventListener('resize', () => { if (state.sheet) { sizeCanvas(); draw(); } });
+window.addEventListener('afterprint', () => { $('print-area').innerHTML = ''; });
+
+refreshSheetList();
+
+</script>
+</body>
+</html>
