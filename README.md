@@ -1,5 +1,13 @@
 # Land Area Calculator
 
+## ▶ Watch the tutorial
+
+
+
+https://github.com/user-attachments/assets/1013b198-0839-40b8-a89b-f2fe81f452e7
+
+
+
 Measure land plots from cadastral map PDFs in the browser: trace plot
 boundaries, get area in dismil / katha / sq ft, side lengths, chauhaddi
 (neighbours on four sides), and equal division lines for splitting a plot
